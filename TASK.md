@@ -61,7 +61,7 @@ staykit/                       Next.js 15 App Router + TS 5.7 + React 19 + pg 8 
   lib/{db,format,pricing,device,listings,bookings}.ts  初始库
   scripts/migrate.js           建 8 张表（幂等）
   scripts/seed.mjs             固定 SEED=20261227 灌 3 城市 / 24 民宿 / 96 房型 / 720 晚房价 / 200 评论
-  scripts/build-images.mjs     生成 24×5 张原图 + 320/640/1280 × jpg/webp/avif 共 1200 个变体
+  scripts/build-images.mjs     生成 24×5 张原图 + 三档宽 × 三格式变体 1080 个（连同原图共 1200 个文件）
   public/tour.mp4              2 秒 640×360 合成视频（ffmpeg gradients，48 KB）
 verifier/                      8 文件 32 例：run.sh + harness.ts + global-setup.mts + 5 个测试文件
 solution/fix.patch             main → solution-ref 参考解补丁（git diff main solution-ref）
@@ -94,7 +94,7 @@ evidence/seed.json / images_build.json / versions.txt
 `listing_amenities`(365)、`reviews`(200)、`bookings`。种子固定 `SEED=20261227`（mulberry32）：
 
 - 城市：1 湖州 / 2 杭州 / 3 大理；24 家民宿，1 号长名「莫干山竹海深处·全景落地窗亲子复式民宿（含双早·私汤·可加床）」，
-  描述 17 段约 885 字，13 项设施，18 条点评；
+  描述 19 段约 885 字，13 项设施，18 条点评；
 - 房价锚点 `2027-01-01` 起 30 晚（`prices` 按 `listing_id, room_type_id, date`），
   基础价 `42000 + ((id-1)%8)*4000` 分，周末 ×1.25，约 8% 夜晚订满；1 号房源 `2027-01-15/16` 强制不可订；
 - 下单校验：`check_in < check_out`、区间内每晚 `available=1`、`guests ≤ max_guests`（1 号房型最大 6 人）；
@@ -107,8 +107,8 @@ evidence/seed.json / images_build.json / versions.txt
 | `GET /api/health` | `{"ok":true,"service":"staykit"}` |
 | `GET /api/listings` | `{items:[{id,name,city,summary,cover,rating,price_from_cents,available:{from,to,nights}}]}` |
 | `GET /api/listings/:id` | 见 3.3；不存在 → 404 `{"error":"not_found"}` |
-| `POST /api/bookings` | 体 `{listing_id,check_in,check_out,guests}`；成功 201 `{id,booking_code,listing_id,listing_name,city,check_in,check_out,nights,guests,total_cents}`；校验失败 422 `{error:"validation_failed",fields:[{field,message}]}`（`check_out` 早于 `check_in`、超人数、含不可订夜分别落在 `check_out`/`guests`/`check_in`）；房源不存在 404 `{"error":"not_found"}` |
-| `GET /api/bookings/:id` | 同上结构；不存在 404 |
+| `POST /api/bookings` | 体 `{listing_id,check_in,check_out,guests}`；成功 201 `{id,code,listing_id,check_in,check_out,nights,guests,total_cents,status}`；校验失败 422 `{error:"validation_failed",fields:[{field,message}]}`（`check_out` 早于 `check_in`、超人数、含不可订夜分别落在 `check_out`/`guests`/`check_in`）；房源不存在 404 `{"error":"not_found"}` |
+| `GET /api/bookings/:id` | 订单全字段 `{id,code,listing_id,listing_name,city,check_in,check_out,nights,guests,total_cents,status,created_at}`；不存在 404 `{"error":"not_found"}` |
 | `GET /img/:id/:name/:width` | `name ∈ {hero,gallery-1..4}`，`width ∈ {320,640,1280}`；按 `Accept` 返回 avif/webp/jpg；非三档宽度或变体缺失回退原图 `image/jpeg`；非法 id/name 404 |
 
 ### 3.3 详情载荷字段集
@@ -147,23 +147,51 @@ house_rules[], host{name,since,response_rate}, reviews[≤3 条]
 （HTML 无 `data-testid="price-calendar"`，所有 `<script src>` 拉回的脚本文本不含 `pk-price-calendar`）。
 关闭 `Save-Data` 后视频、日历与三档 srcset 全部恢复。
 
+### 3.6 判分依赖的 DOM 锚点与 class
+
+判分器用 Playwright 实测布局与交互，依赖下列 `data-testid` 与 class（初始工程大多已具备，改造时必须保留或补齐；内部结构与样式可自行调整）：
+
+| 锚点 | 用途 | 判分断言 |
+| --- | --- | --- |
+| `.page` | 页面根容器 | `offsetWidth ≤ 视口宽+1`、右边界不越界（b1） |
+| `<h1 data-testid="listing-title">` | 详情页标题，文本为房源名 | 服务端直出 `<h1 …>房源名`（s1）；文本 >20 字、不溢出父容器、高度 ≤2 行（b4） |
+| `[data-testid="date-strip"]` 及其内 `button[data-testid="date-<YYYY-MM-DD>"]` | 日期条与日期按钮 | 手机条内横滑、不溢出父容器、滚动不带动整页（b2）；相邻日期按钮间距 ≥8（t2）；`date-2027-01-05`/`date-2027-01-07` 可点且 ≥44×44，先点 05 再点 07 后预订栏显示两日期与「2 晚」（t3） |
+| `[data-testid="guest-plus"]`、`guest-count`（`guest-minus` 保留） | 人数步进 | 手机 ≥44×44（t1、t3）；点 `guest-plus` 后 `guest-count` 数值 +1（t3） |
+| `[data-testid="booking-bar"]`，内含 `bar-checkin`/`bar-checkout`/`bar-nights`/`bar-guests`/`bar-total` 与 `reserve-btn` | 预订栏 | 手机 `position:fixed` 贴底铺满，桌面非 fixed 且 x≥900（b3）；深链回显 3 晚 / 2 位 / oracle 总价（s2、s4）；`reserve-btn` 可点（r1）或禁用（r2） |
+| `[data-testid="date-error"]` | 非法日期区间提示 | 非法日期参数下出现且文本非空、`reserve-btn` disabled（r2） |
+| `[data-testid="reviews-grid"]` 与子项 `.review-card` | 评论网格 | 卡片 ≥6；列数 phone=1 / tablet=2 / desktop≥3（b5） |
+| `[data-testid="gallery"]` 内 5 张 `<img>`：首图 `hero-image`（`src` 含 `hero`），其余 4 张 `src` 含 `gallery-` | 图集 | 三档 srcset、非首图 lazy、width/height 比例、`Save-Data` 只留 320 档（i1、i3、i5、i6、d2、d4） |
+| `[data-testid="hero-video"]` | 首屏视频 | 非省流渲染且 `autoplay`；省流时页面无 autoplay 的 `<video>`（d1、d4） |
+| `[data-testid="price-calendar"]` | 价格日历 | 非省流渲染；省流时 HTML 与 DOM 均无该节点（d3、d4） |
+| `[data-testid="footer"]` | 页脚 | 不横向溢出、子项不越界（b6）；手机滚到底时底边 ≤ 预订栏顶边（t4） |
+| `.stepper-btn`、`.topbar a` | 步进按钮、顶栏链接 | 相邻可点区间距 ≥8（t2）；可见交互目标 ≥44×44（t1） |
+| `meta[name="viewport"]` | 视口声明 | 含 `width=device-width`，不含 `user-scalable=no`/`maximum-scale=1`（t4） |
+| 确认页 `booking-code`/`booking-listing`/`booking-checkin`/`booking-checkout`/`booking-nights`/`booking-guests`/`booking-total` | `/bookings/[id]` | 与库中订单一致，且原始 HTML 直出订单号与总价（r1） |
+
+手机页（360×800）上所有可见的 `button`、`a[href]`、`[role="button"]`、`input`、`select`、`textarea` 都按 ≥44×44 检查（t1），不仅是上表列出的几个。
+
 ## 4. 32 例判分器（`verifier/`）
 
-运行：`bash verifier/run.sh`（= `npm ci` → `npm run build` → `npx vitest run --config vitest.config.ts --reporter=verbose`）。
-`verifier/global-setup.mts` 会：检查 8206 端口占用 → `DROP SCHEMA public CASCADE` 重建 `staykit` 库 →
+运行：`bash verifier/run.sh`（= `npm ci --no-audit --no-fund` → `NEXT_TELEMETRY_DISABLED=1 npm run build` → `npx vitest run --config vitest.config.ts --reporter=verbose`）。
+`verifier/global-setup.mts` 会：检查 8206 端口占用 → `DROP DATABASE IF EXISTS staykit WITH (FORCE)` 后重建库 →
 `node scripts/migrate.js` → `node scripts/seed.mjs` → `node scripts/build-images.mjs` → 检查
-`staykit/.next/BUILD_ID` → `node_modules/next/dist/bin/next start -p 8206` → 轮询 `/api/health`。
-五组测试文件按文件串行（`fileParallelism: false`），`harness.ts` 的 HTTP 客户端逐请求 `connection: close`。
+`staykit/.next/BUILD_ID` → `npm start -- --port 8206`（`STAYKIT_PORT` 可覆盖端口）→ 轮询 `/api/health`；
+每个测试文件的 `beforeAll` 再 `DROP SCHEMA public CASCADE` → migrate → seed 重灌一次。
+5 个测试文件按文件串行（`fileParallelism: false`），`harness.ts` 的 HTTP 客户端逐请求 `connection: close`。
+三宽视口（`harness.ts` 的 `VIEWPORTS`）：phone 360×800、tablet 768×1024、desktop 1440×900；
+≤640 的视口用移动 UA 且 `isMobile/hasTouch=true`，其余用桌面 UA；`Sec-CH-UA-Mobile: ?1/?0` 在 API 断言里经
+`harness.http` 显式注入，`Save-Data: on` 降级用例经浏览器上下文 `extraHTTPHeaders` 注入。
+`openDetail` 以 `domcontentloaded` 打开页面并等待 `[data-testid="reserve-btn"]`（20 s）。
 
 | 组 | 文件 | 例 | 断言要点 |
 | --- | --- | --- | --- |
 | 断点布局 | `breakpoints.test.ts` | b1–b6 | b1 三宽 `documentElement/body.scrollWidth ≤ innerWidth+1`，且页面根节点 `offsetWidth ≤ innerWidth+1`、右边界 ≤ 视口（识别固定宽度+缩放的绕法）；b2 手机日期条 `scrollWidth > clientWidth+20`、不溢出父容器、条内 `scrollLeft` 可滚且 `window.scrollX===0`；b3 手机 `.booking-bar` `position:fixed` 贴底铺满、桌面 `static` 且在右栏（x≥900）；b4 长标题 >20 字、右不溢父、高度 ≤2 行；b5 评论网格列数 phone=1 / tablet=2 / desktop≥3，卡片数 ≥6；b6 页脚 `scrollWidth ≤ clientWidth` 且子项不越界 |
-| 设备裁剪 | `device.test.ts` | h1–h6 | h1 移动无 `long_description`、`amenities` 缺省或 ≤5、有 `amenities_summary`；h2 桌面 `long_description` 长度=库、`amenities` 数=库、`price_curve` 30 晚、`house_rules`≥5、`host.name`=库、`reviews` 3 条；h3 无提示头按桌面全量；h4 `Vary` 含 `sec-ch-ua-mobile`、ETag 存在、移动≠桌面、同提示稳定；h5 桌面/移动字节比 ≥2.0；h6 移动恰 11 键、桌面恰 17 键，字段值与 oracle 逐项比对 |
+| 设备裁剪 | `device.test.ts` | h1–h6 | h1 移动载荷恰 11 键、无 `long_description`、`amenities` 缺省或 ≤5、有 `amenities_summary`；h2 桌面 `long_description` 长度=库、`amenities` 数=库、`price_curve` 30 晚、`house_rules`≥5、`host.name`=库、`reviews` 3 条；h3 无提示头按桌面全量；h4 `Vary` 含 `sec-ch-ua-mobile`、`save-data`、`accept` 三项且 `Cache-Control` 含 `private` 与 `max-age=30`，ETag 存在、移动≠桌面、同提示稳定；h5 桌面/移动字节比 ≥2.0；h6 桌面载荷恰 17 键、移动不含 `long_description`/`house_rules`/`host`/`reviews`，字段值与 oracle 逐项比对 |
 | 图片变体 | `images.test.ts` | i1–i6 | i1 画廊图 `srcset` 含 `/320 320w` `/640 640w` `/1280 1280w`；i2 `/img/1/gallery-1/640` 按 Accept 返回 avif（`image/avif`，sharp 识别为 heif、宽 640）、webp、jpeg，avif 字节 >300 且 < jpg；i3 HTML 不含 `/media/originals/`，hero 的 src/srcset/currentSrc 非原图，`naturalWidth ≤1280`；i4 `/img/1/hero/2000` 200 `image/jpeg` 且字节=原图文件；i5 全部画廊图有 width/height 属性、比例与自然比例误差 <0.02、渲染比例误差 <0.03；i6 hero 非 lazy、gallery 全 lazy |
 | 触控 | `touch-degrade.test.ts` | t1–t4 | t1 手机页所有可见 `button/a[href]/[role=button]/input/select/textarea` ≥44×44；t2 date-strip/stepper/nav 相邻目标间距 ≥8；t3 `guest-plus` 与 `date-2027-01-05` ≥44，点加人 `guest-count` +1，点 `date-2027-01-05`→`date-2027-01-07` 后 booking-bar 含两日期与「2 晚」；t4 viewport meta 含 `width=device-width`、不含 `user-scalable=no`/`maximum-scale=1`，滚到底 footer 底边 ≤ booking-bar 顶边 |
 | 降级 | `touch-degrade.test.ts` | d1–d4 | d1 `Save-Data: on` 无 `autoplay` video；d2 所有 gallery `src` 以 `/320` 结尾、`srcset` 仅 `/320 320w`、`currentSrc` 为 /320；d3 `Save-Data`+移动下 HTML 无 `price-calendar` 与 `price_curve`，全部 `<script src>` 内容不含 `pk-price-calendar`，浏览器无 `[data-testid="price-calendar"]`；d4 关闭 `Save-Data` 后 hero-video 自动播放、price-calendar 存在、画廊 srcset 三档 |
 | 服务端渲染与水合 | `ssr-regression.test.ts` | s1–s4 | s1 原始 HTML 含房源名、`¥\d`、可订起止日期，且 `<h1 ...>名称` 是服务端直出；s2 深链 `?check_in=2027-01-05&check_out=2027-01-08&guests=2` 回显 3 晚/2 位/总价=oracle；s3 console error/warning 与 pageerror 无水合或 React 失配告警；s4 `America/Los_Angeles` 与 `Asia/Tokyo` 时区下总价与日期一致 |
-| 回归 | `ssr-regression.test.ts` | r1–r2 | r1 桌面下单流程：reserve-btn 可点 → 跳 `/bookings/<id>` → 页面 `booking-code/listing/checkin/checkout/nights/guests/total` 与库一致 → `GET /bookings/<id>` 原始 HTML 直出订单号与总价；r2 `/listings/999999` 404 文案、`/api/listings/999999` 404 `{"error":"not_found"}`、`POST /api/bookings` 退房早于入住 → 422 `validation_failed` 且 `fields` 含 `check_out`、页面带非法日期参数出现 `date-error` 且 reserve-btn disabled、`/no-such-page` 404 |
+| 回归 | `ssr-regression.test.ts` | r1–r2 | r1 桌面下单流程：reserve-btn 可点 → 跳 `/bookings/<id>` → 页面 `booking-code/listing/checkin/checkout/nights/guests/total` 与库一致 → `GET /bookings/<id>` 原始 HTML 直出订单号与总价；r2 `/listings/999999` 404 文案、`/api/listings/999999` 404 `{"error":"not_found"}`、`POST /api/bookings` 三类校验失败均 422 `validation_failed`——退房早于入住→`fields` 含 `check_out`、超人数（`guests=7` > 上限 6）→含 `guests`、含不可订夜（`2027-01-15` 起）→含 `check_in`；页面带非法日期参数出现 `date-error` 且 reserve-btn disabled；`/no-such-page` 404 |
 
 oracle 全部从数据库独立推出（`harness.ts` 的 `listingRow/amenityCount/reviewCount/priceCurve/
 availableRange/expectedTotal/formatCny/bookingRow`），不读实现里的函数。

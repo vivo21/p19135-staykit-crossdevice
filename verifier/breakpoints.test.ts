@@ -1,4 +1,4 @@
-// b1–b6 断点布局（TASK §7）：三宽不横滚、日期条只在条内横滑、预订栏手机底部固定而桌面右栏、
+// b1–b6 断点布局（TASK §4）：三宽不横滚、日期条只在条内横滑、预订栏手机底部固定而桌面右栏、
 // 长标题省略不撑破、评论网格列数随宽度变化、页脚折行不溢出。判分用 Playwright 真实布局测量。
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import type { Browser } from "playwright-core";
