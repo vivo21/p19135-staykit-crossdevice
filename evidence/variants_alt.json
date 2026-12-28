@@ -4,14 +4,14 @@
     "hero-320.avif": {
       "status": 200,
       "type": "image/avif",
-      "bytes": 466,
-      "sha256": "2da36f5a28d097e2e87c982d7857428561ca9e59e4d3063cd945c45a1f936cfc"
+      "bytes": 476,
+      "sha256": "e6456cbd6180f406c339e5240e42f29fb9bae7c039e22e13b9077b6a381f37c0"
     },
     "hero-320.webp": {
       "status": 200,
       "type": "image/webp",
-      "bytes": 742,
-      "sha256": "66a5fa2f4503d00656cb6f59bf736533ab3c33f45edcc362a984772fcdc64216"
+      "bytes": 790,
+      "sha256": "c5df511317d3c6d6395462ed64abeff9c439a2a689771e8c7c1daa9550c6de87"
     },
     "hero-320.jpg": {
       "status": 200,
@@ -22,14 +22,14 @@
     "hero-640.avif": {
       "status": 200,
       "type": "image/avif",
-      "bytes": 4293,
-      "sha256": "212d6a55d314f74f0cb50b25f24a6bec9f6940b15315f35545f842af2d4e9676"
+      "bytes": 1108,
+      "sha256": "051be1a19e4ea5fe028ece508b1991d7e542d9d4ae4be11b5139586c21939694"
     },
     "hero-640.webp": {
       "status": 200,
       "type": "image/webp",
-      "bytes": 20836,
-      "sha256": "321f4e836a7a5ed2e936b996155c09a70907a5b89bee50fc20eb936b8368d298"
+      "bytes": 14192,
+      "sha256": "967d5619c96f8b100e3ad95f6291622870f5332f3acf3142fdb113ff44ca5c9c"
     },
     "hero-640.jpg": {
       "status": 200,
@@ -40,14 +40,14 @@
     "hero-1280.avif": {
       "status": 200,
       "type": "image/avif",
-      "bytes": 134248,
-      "sha256": "620139d8fd80f1965022a70341a2641bc37830a860a19eebc7e30bbdf6f4fb93"
+      "bytes": 85692,
+      "sha256": "7b22c96d4c1b3adc037bf15a3308328d091362f5f74483275eeafbf3dd00e60c"
     },
     "hero-1280.webp": {
       "status": 200,
       "type": "image/webp",
-      "bytes": 243310,
-      "sha256": "9a78b29bb64398240420a10fc7bd80b18b1482f57e035dd8a8e0cba1bd298dce"
+      "bytes": 204762,
+      "sha256": "214144f97eea06c66540c9c6571f9ac5de78916c97607a71196d56cd3b31c9d0"
     },
     "hero-1280.jpg": {
       "status": 200,
@@ -58,14 +58,14 @@
     "gallery-1-320.avif": {
       "status": 200,
       "type": "image/avif",
-      "bytes": 1550,
-      "sha256": "71199d6df3a8d96ad95c6d523ba4e852d8c2756831a4c9036ef50ff98f1fbfa5"
+      "bytes": 1786,
+      "sha256": "8f8796195654432466506245b5106220d43a1191fbb7fa26aaf2b91e7a2e54ab"
     },
     "gallery-1-320.webp": {
       "status": 200,
       "type": "image/webp",
-      "bytes": 1882,
-      "sha256": "abf75769b269426f65718b7287fc76484d3e901f3a114f96e97e7d5d6d91a736"
+      "bytes": 1862,
+      "sha256": "7294dcab046bf9895d6d527c8e9937c2b374b64a6e91366930ac74f35d52fad5"
     },
     "gallery-1-320.jpg": {
       "status": 200,
@@ -76,14 +76,14 @@
     "gallery-1-640.avif": {
       "status": 200,
       "type": "image/avif",
-      "bytes": 3076,
-      "sha256": "ea67696e41cdef44cec76fb3144e80740f180948b22c805e8d60cb6d25cf11f8"
+      "bytes": 3239,
+      "sha256": "a0877d80971992da1636c30f9a4316b03a9539f91ffb52d654091658c16454fd"
     },
     "gallery-1-640.webp": {
       "status": 200,
       "type": "image/webp",
-      "bytes": 4532,
-      "sha256": "5dea9547e2ff262ed86bfa446e9ca2b9d99537ad4982b202d4a3d40ad7318cd5"
+      "bytes": 4730,
+      "sha256": "a360a9a6877647178fce0d74080575c4d63300389660f87f524f4bc9d87acd15"
     },
     "gallery-1-640.jpg": {
       "status": 200,
@@ -94,14 +94,14 @@
     "gallery-1-1280.avif": {
       "status": 200,
       "type": "image/avif",
-      "bytes": 6018,
-      "sha256": "784253eb504a619571e94d95bd2fbea92b12b2553166e0fb6560189d61229a04"
+      "bytes": 6877,
+      "sha256": "8bbf533a7d9cb2236608ce5b9331236f1b3f8788455975c6a0528e0c6db4de31"
     },
     "gallery-1-1280.webp": {
       "status": 200,
       "type": "image/webp",
-      "bytes": 10492,
-      "sha256": "d6da10d031cb17d3c5884f203e9855e5ebe3dcade2c596178d4d1824cf6373b8"
+      "bytes": 11834,
+      "sha256": "cdbb636bb88c87c93e72ccc58916e5e7691a0407923aeaf9d4882b896f0377bc"
     },
     "gallery-1-1280.jpg": {
       "status": 200,
