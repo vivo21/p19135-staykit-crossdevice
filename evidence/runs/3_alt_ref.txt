@@ -5,34 +5,34 @@ The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troub
 [global-setup] staykit 库已重建
 [global-setup] migrate ok: {"ok":true,"tables":8}
 [global-setup] seed ok: {"seed":20261227,"cities":3,"listings":24,"room_types":96,"prices":720,"reviews":200,"listing_amenities":365,"sold_out_nights":56,"reviews_listing_1":18,"listing1_first_prices":[56900,57000,46800]}
-[global-setup] build-images ok: {"seed":20261227,"listings":24,"images_per_listing":5,"widths":[320,640,1280],"files_written":0,"files_skipped":1200,"hero_original_bytes":1771213,"ms":76}
+[global-setup] build-images ok: {"seed":20261227,"listings":24,"images_per_listing":5,"widths":[320,640,1280],"files_written":0,"files_skipped":1200,"hero_original_bytes":1771213,"ms":165}
 [global-setup] staykit 已就绪 http://127.0.0.1:8206
- ✓ verifier/touch-degrade.test.ts > 触控 > t1 交互目标不小于 44×44 像素 356ms
+ ✓ verifier/touch-degrade.test.ts > 触控 > t1 交互目标不小于 44×44 像素 540ms
  ✓ verifier/touch-degrade.test.ts > 触控 > t2 相邻可点区间距不小于 8 像素
- ✓ verifier/touch-degrade.test.ts > 触控 > t3 人数与日期选择器可点且尺寸达标
- ✓ verifier/touch-degrade.test.ts > 触控 > t4 不禁用缩放且底栏不遮内容 484ms
+ ✓ verifier/touch-degrade.test.ts > 触控 > t3 人数与日期选择器可点且尺寸达标 423ms
+ ✓ verifier/touch-degrade.test.ts > 触控 > t4 不禁用缩放且底栏不遮内容 558ms
  ✓ verifier/touch-degrade.test.ts > 省流降级 > d1 省流模式下首屏无自动播放视频
  ✓ verifier/touch-degrade.test.ts > 省流降级 > d2 省流模式下图片只取 320 档
- ✓ verifier/touch-degrade.test.ts > 省流降级 > d3 省流模式下不下发价格日历脚本
+ ✓ verifier/touch-degrade.test.ts > 省流降级 > d3 省流模式下不下发价格日历脚本 312ms
  ✓ verifier/touch-degrade.test.ts > 省流降级 > d4 关闭省流后恢复完整资源
  ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s1 首屏 HTML 直出标题、价格与可订日期
- ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s2 深链刷新 200 且回显查询参数
- ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s3 水合无失配警告 1708ms
- ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s4 两端时区与币种格式一致 409ms
- ✓ verifier/ssr-regression.test.ts > 回归 > r1 桌面旧下单流程可用且确认页服务端直出
- ✓ verifier/ssr-regression.test.ts > 回归 > r2 错误态与 404
- ✓ verifier/breakpoints.test.ts > 断点布局 > b1 三宽下页面不横向滚动 593ms
- ✓ verifier/breakpoints.test.ts > 断点布局 > b2 日期条只在条内横滑 545ms
- ✓ verifier/breakpoints.test.ts > 断点布局 > b3 预订栏手机底部固定、桌面在右栏 376ms
- ✓ verifier/breakpoints.test.ts > 断点布局 > b4 长标题省略不撑破布局 594ms
- ✓ verifier/breakpoints.test.ts > 断点布局 > b5 评论网格列数随宽度变化 558ms
- ✓ verifier/breakpoints.test.ts > 断点布局 > b6 页脚折行不溢出 587ms
- ✓ verifier/images.test.ts > 图片变体 > i1 画廊图 srcset 含 320 / 640 / 1280 三档
+ ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s2 深链刷新 200 且回显查询参数 372ms
+ ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s3 水合无失配警告 1827ms
+ ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s4 两端时区与币种格式一致 524ms
+ ✓ verifier/ssr-regression.test.ts > 回归 > r1 桌面旧下单流程可用且确认页服务端直出 418ms
+ ✓ verifier/ssr-regression.test.ts > 回归 > r2 错误态与 404 358ms
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b1 三宽下页面不横向滚动 928ms
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b2 日期条只在条内横滑 794ms
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b3 预订栏手机底部固定、桌面在右栏 532ms
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b4 长标题省略不撑破布局 834ms
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b5 评论网格列数随宽度变化 787ms
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b6 页脚折行不溢出 818ms
+ ✓ verifier/images.test.ts > 图片变体 > i1 画廊图 srcset 含 320 / 640 / 1280 三档 304ms
  ✓ verifier/images.test.ts > 图片变体 > i2 图片按 Accept 内容协商返回 AVIF 或 WebP
- ✓ verifier/images.test.ts > 图片变体 > i3 首屏不直出原图
+ ✓ verifier/images.test.ts > 图片变体 > i3 首屏不直出原图 326ms
  ✓ verifier/images.test.ts > 图片变体 > i4 未预生成的宽度回退原图
  ✓ verifier/images.test.ts > 图片变体 > i5 图片带宽高属性且比例与真实一致
- ✓ verifier/images.test.ts > 图片变体 > i6 非首图懒加载、首图立即加载
+ ✓ verifier/images.test.ts > 图片变体 > i6 非首图懒加载、首图立即加载 305ms
  ✓ verifier/device.test.ts > 设备裁剪 > h1 移动提示头下不下发长描述与设施全文
  ✓ verifier/device.test.ts > 设备裁剪 > h2 桌面提示头下发全量
  ✓ verifier/device.test.ts > 设备裁剪 > h3 缺设备提示头按保守默认走全量
@@ -42,6 +42,6 @@ The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troub
 
  Test Files  5 passed (5)
       Tests  32 passed (32)
-   Start at  19:24:55
-   Duration  19.77s (transform 93ms, setup 0ms, collect 297ms, tests 14.92s, environment 1ms, prepare 351ms)
+   Start at  00:53:08
+   Duration  31.18s (transform 140ms, setup 0ms, collect 402ms, tests 21.92s, environment 1ms, prepare 562ms)
 
