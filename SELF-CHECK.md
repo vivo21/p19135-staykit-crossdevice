@@ -80,7 +80,7 @@ npx vitest run (solution)                32 passed (32)
   200 评论）全部来自 `evidence/*.json|txt` 原始输出，可当场复核。
 - 偏差如实写在 `TASK.md §8`：evade-1 的拦截例（b1 补了 offsetWidth 断言）、源文件计数口径、
   evade-3 实际红 10 例、s4 的时区/币种口径。
-- 未使用禁词（占位/placeholder/lorem）；所有 `data-testid` 与契约字段在 TASK 与 verifier 中同名。
+- 未完成标记扫描：六分支 `git grep -i` 三类标记词 0 命中（本条元陈述不写字面量）；所有 `data-testid` 与契约字段在 TASK 与 verifier 中同名。
 
 ## 8. 尚未验证 / 边界
 
