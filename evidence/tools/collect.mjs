@@ -9,7 +9,8 @@ const tag = process.argv[2];
 if (!tag) throw new Error("missing tag");
 const base = "http://127.0.0.1:8206";
 const root = process.cwd();
-const evDir = path.join(root, "evidence");
+const evDir = process.env.EV_DIR ? path.resolve(process.env.EV_DIR) : path.join(root, "evidence");
+await fs.mkdir(path.join(evDir, "screenshots"), { recursive: true });
 const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 
 const MOBILE_UA =
