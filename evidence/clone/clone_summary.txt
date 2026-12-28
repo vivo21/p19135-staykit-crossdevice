@@ -1,8 +1,13 @@
-fresh clone check (D:/ClawHunt/var/_p19135-clone-check, cloned from main)
-clone HEAD: 064f8a7 docs: TASK/README/SOURCES/trajectory + 契约/变体/布局/截图比对证据
-1) npm ci                                  -> exit 0 (npm_ci.txt)
+fresh clone check (D:/ClawHunt/var/audit19135/clone/main, cloned from main)
+clone HEAD: 543d966 MANIFEST: 按 main 分支自有口径重算（86 项）
+0) sha256sum -c MANIFEST.sha256            -> exit 0, 86/86 OK
+   git apply --check solution/fix.patch    -> exit 0
+   git apply --check alt/fix.patch         -> exit 0
+1) npm ci --no-audit --no-fund             -> exit 0 (npm_ci.txt)
 2) npm run build (main)                    -> exit 0
-3) npx vitest run (main baseline)          -> exit 1, Tests 10 failed | 22 passed (32) (baseline_main.txt)
+3) npx vitest run (main baseline)          -> exit 1, Tests 10 failed | 22 passed (32) (baseline_main.txt:337)
 4) git apply solution/fix.patch            -> exit 0
 5) npm run build (solution)                -> exit 0
-6) npx vitest run (solution)               -> exit 0, Tests 32 passed (32) (solution_patch.txt)
+6) npx vitest run (solution)               -> exit 0, Tests 32 passed (32) (solution_patch.txt:44)
+7) 其余五分支全新克隆 sha256sum -c MANIFEST.sha256 -> solution-ref 94/94、alt-ref 94/94、evade-1 94/94、evade-2 94/94、evade-3 95/95 全 OK
+   clone @ solution-ref 内 git apply --check evidence/evasion/evade-{1,2,3}.patch -> 三个 exit 0

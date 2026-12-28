@@ -13,7 +13,7 @@
    200 条评论、1 号房源 18 条点评与 `2027-01-15/16` 强制不可订；实测输出
    `{"seed":20261227,"cities":3,"listings":24,"room_types":96,"prices":720,"reviews":200,"listing_amenities":365,"sold_out_nights":56,"reviews_listing_1":18}`。
 2. `scripts/build-images.mjs` 生成 24×5 张原图与 1080 个变体（320/640/1280 × jpg/webp/avif，连同原图共 1200 个文件），
-   编码链 `resize → jpeg(78) → webp(72)/avif(45,effort1)`；实测 hero 原图 1,771,213 B、耗时约 25 s、
+   编码链 `resize → jpeg(78) → webp(72)/avif(45,effort1)`；实测 hero 原图 1,771,213 B、耗时约 35 s、
    `files_written:1200`。ffmpeg 合成 `public/tour.mp4`。
 3. 按缺陷清单写 `main` 页面与接口：`.page{width:1280px}`；`/api/listings/1` 对所有请求返回 17 键全量；
    `Gallery.tsx` 首图 `src=/media/originals/1/hero.jpg`；按钮 28px；详情页 `"use client"` +
