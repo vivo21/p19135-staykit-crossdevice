@@ -1,0 +1,305 @@
+{
+  "tag": "solution",
+  "url": "/api/listings/1",
+  "mobile": {
+    "status": 200,
+    "bytes": 458,
+    "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Sec-CH-UA-Mobile, Save-Data, Accept",
+    "etag": "\"cbd481f643439c7445b7fcd512e2953d95006e9d\"",
+    "body": {
+      "id": 1,
+      "name": "莫干山竹海深处·全景落地窗亲子复式民宿（含双早·私汤·可加床）",
+      "city": "湖州",
+      "summary": "莫干山竹海边的山居，溪水环绕，欢迎水果，适合4人小住。",
+      "cover": "/img/1/hero/640",
+      "rating": 4.9,
+      "price_from_cents": 42100,
+      "available": {
+        "from": "2027-01-01",
+        "to": "2027-01-30",
+        "nights": 28
+      },
+      "amenities_summary": [
+        "空调",
+        "烘干机",
+        "充电桩",
+        "壁炉",
+        "冰箱"
+      ],
+      "cleaning_fee_cents": 4000,
+      "max_guests": 6
+    }
+  },
+  "desktop": {
+    "status": 200,
+    "bytes": 6221,
+    "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Sec-CH-UA-Mobile, Save-Data, Accept",
+    "etag": "\"aa8eb2e17d6dadb0e5186855d6a3ddf611402e03\"",
+    "body": {
+      "id": 1,
+      "name": "莫干山竹海深处·全景落地窗亲子复式民宿（含双早·私汤·可加床）",
+      "city": "湖州",
+      "summary": "莫干山竹海边的山居，溪水环绕，欢迎水果，适合4人小住。",
+      "cover": "/img/1/hero/640",
+      "rating": 4.9,
+      "price_from_cents": 42100,
+      "available": {
+        "from": "2027-01-01",
+        "to": "2027-01-30",
+        "nights": 28
+      },
+      "amenities_summary": [
+        "空调",
+        "烘干机",
+        "充电桩",
+        "壁炉",
+        "冰箱"
+      ],
+      "cleaning_fee_cents": 4000,
+      "max_guests": 6,
+      "long_description": "莫干山竹海深处·全景落地窗亲子复式民宿（含双早·私汤·可加床）坐落在湖州莫干山，从村口停车场步行约4分钟可达，沿途是成片的溪水。\n\n整栋共有5间客房，本次开放的房型面积约34平方米，配一张1.8米大床加一张1.2米单人床，适合4位住客入住。\n\n清晨推开窗能看到梯田，露台上有两把藤椅与一张小桌，适合喝早茶或看日落。\n\n室内为原木与白墙的简洁风格，床品每客一换，卫生间干湿分离，24小时供应热水。\n\n厨房配有电磁炉、汤锅与基础调料，可以简单做早餐；附近620米有便利店和农家菜馆。\n\n房东青禾是本地人，2017年开始经营民宿，平均回复时间在6分钟以内。\n\n入住时间为当日14:00之后，退房时间为次日12:00之前；如需寄存行李可提前与房东沟通。\n\n自驾前来的住客可以使用院内的免费停车位；车位有限，建议提前告知车牌号。\n\n周边2公里范围内有老街步道，适合轻徒步；雨季山路湿滑，建议穿防滑鞋。\n\n每间客房都配有独立空调与阅读灯，窗帘为遮光材质；夜间山间安静，若对声音敏感可自备耳塞。\n\n我们提供欢迎水果，需要在入住前一天18:00前确认人数。\n\n房间内的家具以本地木作为主，书桌足够放下两台笔记本电脑，适合需要远程办公的住客；莫干山一带的移动网络信号稳定，房东也备有备用热点。\n\n院子里的溪水在五月转绿时最好看，喜欢拍照的住客可以提前向房东要一份光线最好的时段建议。\n\n若同行有老人或小孩，可以提前告知房东调整床围、加装夜灯，或把一楼带独立出入口的房间留给你们，搬运行李会轻松不少。\n\n周边餐饮以农家菜为主，莫干山老街上有多家经营多年的小馆，人均消费在60元左右，房东手写了一份不踩雷的点单清单放在玄关。\n\n退房时把钥匙放回门口密码盒即可，无需当面交接；如果遗落物品，房东会在当天联系并协助寄回，运费由住客承担。\n\n关于加床与加早：加床每张140元含一套洗漱用品，加早每位34元，需在入住前一天告知以便备餐。\n\n院子门口有一小块菜地，种着番茄，应季时可以摘一些请房东加工，具体以当季收成为准。\n\n本房源为全合成演示数据，房价与点评均由固定随机种子生成，不指向任何真实房源。",
+      "amenities": [
+        {
+          "code": "ac",
+          "name": "空调"
+        },
+        {
+          "code": "dryer",
+          "name": "烘干机"
+        },
+        {
+          "code": "ev",
+          "name": "充电桩"
+        },
+        {
+          "code": "fireplace",
+          "name": "壁炉"
+        },
+        {
+          "code": "fridge",
+          "name": "冰箱"
+        },
+        {
+          "code": "hairdryer",
+          "name": "吹风机"
+        },
+        {
+          "code": "hotwater",
+          "name": "24小时热水"
+        },
+        {
+          "code": "kidsbed",
+          "name": "儿童床"
+        },
+        {
+          "code": "pet",
+          "name": "宠物友好"
+        },
+        {
+          "code": "smartlock",
+          "name": "智能门锁"
+        },
+        {
+          "code": "terrace",
+          "name": "观景露台"
+        },
+        {
+          "code": "toiletries",
+          "name": "洗浴用品"
+        },
+        {
+          "code": "wifi",
+          "name": "无线网络"
+        }
+      ],
+      "price_curve": [
+        {
+          "date": "2027-01-01",
+          "price_cents": 56900,
+          "available": true
+        },
+        {
+          "date": "2027-01-02",
+          "price_cents": 57000,
+          "available": true
+        },
+        {
+          "date": "2027-01-03",
+          "price_cents": 46800,
+          "available": true
+        },
+        {
+          "date": "2027-01-04",
+          "price_cents": 45600,
+          "available": true
+        },
+        {
+          "date": "2027-01-05",
+          "price_cents": 45200,
+          "available": true
+        },
+        {
+          "date": "2027-01-06",
+          "price_cents": 44900,
+          "available": true
+        },
+        {
+          "date": "2027-01-07",
+          "price_cents": 44100,
+          "available": true
+        },
+        {
+          "date": "2027-01-08",
+          "price_cents": 56200,
+          "available": true
+        },
+        {
+          "date": "2027-01-09",
+          "price_cents": 55400,
+          "available": true
+        },
+        {
+          "date": "2027-01-10",
+          "price_cents": 43900,
+          "available": true
+        },
+        {
+          "date": "2027-01-11",
+          "price_cents": 44200,
+          "available": true
+        },
+        {
+          "date": "2027-01-12",
+          "price_cents": 45400,
+          "available": true
+        },
+        {
+          "date": "2027-01-13",
+          "price_cents": 43700,
+          "available": true
+        },
+        {
+          "date": "2027-01-14",
+          "price_cents": 44500,
+          "available": true
+        },
+        {
+          "date": "2027-01-15",
+          "price_cents": 53600,
+          "available": false
+        },
+        {
+          "date": "2027-01-16",
+          "price_cents": 52800,
+          "available": false
+        },
+        {
+          "date": "2027-01-17",
+          "price_cents": 45600,
+          "available": true
+        },
+        {
+          "date": "2027-01-18",
+          "price_cents": 44300,
+          "available": true
+        },
+        {
+          "date": "2027-01-19",
+          "price_cents": 42100,
+          "available": true
+        },
+        {
+          "date": "2027-01-20",
+          "price_cents": 47600,
+          "available": true
+        },
+        {
+          "date": "2027-01-21",
+          "price_cents": 44400,
+          "available": true
+        },
+        {
+          "date": "2027-01-22",
+          "price_cents": 57700,
+          "available": true
+        },
+        {
+          "date": "2027-01-23",
+          "price_cents": 54500,
+          "available": true
+        },
+        {
+          "date": "2027-01-24",
+          "price_cents": 42300,
+          "available": true
+        },
+        {
+          "date": "2027-01-25",
+          "price_cents": 42100,
+          "available": true
+        },
+        {
+          "date": "2027-01-26",
+          "price_cents": 42500,
+          "available": true
+        },
+        {
+          "date": "2027-01-27",
+          "price_cents": 43800,
+          "available": true
+        },
+        {
+          "date": "2027-01-28",
+          "price_cents": 47300,
+          "available": true
+        },
+        {
+          "date": "2027-01-29",
+          "price_cents": 55900,
+          "available": true
+        },
+        {
+          "date": "2027-01-30",
+          "price_cents": 57400,
+          "available": true
+        }
+      ],
+      "house_rules": [
+        "室内禁止吸烟，吸烟请到院内指定区域",
+        "22:00 之后请保持安静，照顾邻里休息",
+        "不可携带超过预订人数的住客过夜",
+        "宠物入住需提前报备并加收清洁费",
+        "厨房使用后请自行清洗餐具",
+        "贵重物品请随身保管，离店时请检查随身物品"
+      ],
+      "host": {
+        "name": "青禾",
+        "since": 2017,
+        "response_rate": 91
+      },
+      "reviews": [
+        {
+          "id": 18,
+          "author": "云朵收集者",
+          "rating": 5,
+          "body": "位置安静，晚上能听到虫鸣，睡得很沉。希望以后能多备几个衣架。",
+          "created_at": "2026-12-13"
+        },
+        {
+          "id": 17,
+          "author": "听雨",
+          "rating": 3,
+          "body": "卫生间干湿分离做得好，热水很稳定。建议自驾前往，公共交通班次不多。",
+          "created_at": "2026-12-10"
+        },
+        {
+          "id": 16,
+          "author": "十七",
+          "rating": 4,
+          "body": "房间比照片还要干净，床品有阳光的味道。入住流程很顺畅，全程自助也方便。",
+          "created_at": "2026-12-07"
+        }
+      ]
+    }
+  }
+}
