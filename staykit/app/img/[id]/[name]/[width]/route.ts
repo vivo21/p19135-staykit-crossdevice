@@ -3,8 +3,8 @@ import { IMAGE_NAMES, readOriginal, readVariant } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 
-// 图片变体：三档宽度（320/640/1280）× 三种格式（avif/webp/jpg），由 scripts/build-images.mjs 预生成。
-// 不在三档内的宽度或缺失的变体一律回退原图，保证任何情况下都有图可出。
+// 图片变体：三档宽度（320/640/1280）× 三种格式（avif/webp/jpg）。alt 实现按需生成并缓存，
+// 不在三档内的宽度或找不到原图时回退原图，保证任何情况下都有图可出。
 export async function GET(
   req: Request,
   ctx: { params: Promise<{ id: string; name: string; width: string }> },
