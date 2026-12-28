@@ -1,0 +1,6 @@
+node_modules/
+.next/
+staykit/.next/
+staykit/public/media/
+*.log
+.verifier-*.log

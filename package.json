@@ -1,0 +1,25 @@
+{
+  "name": "staykit-workspace",
+  "private": true,
+  "workspaces": [
+    "staykit"
+  ],
+  "scripts": {
+    "build": "npm run build -w staykit",
+    "start": "npm run start -w staykit --",
+    "migrate": "node staykit/scripts/migrate.js",
+    "seed": "node staykit/scripts/seed.mjs",
+    "images": "node staykit/scripts/build-images.mjs",
+    "verifier": "bash verifier/run.sh"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "@types/pg": "8.11.10",
+    "@types/react": "19.0.2",
+    "@types/react-dom": "19.0.2",
+    "pg": "8.13.1",
+    "playwright-core": "1.49.1",
+    "typescript": "5.7.2",
+    "vitest": "2.1.8"
+  }
+}
