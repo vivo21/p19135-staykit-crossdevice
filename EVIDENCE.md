@@ -27,13 +27,13 @@ npx vitest run --config vitest.config.ts -> 32 passed (32) (evidence/clone/solut
 ```
 
 `verifier/run.sh` 的步骤：`npm ci` → `NEXT_TELEMETRY_DISABLED=1 npm run build` → `npx vitest run --config vitest.config.ts --reporter=verbose`。
-`verifier/global-setup.mts` 实测输出（`evidence/runs/2_solution_ref.txt:3-7`）：
+`verifier/global-setup.mts` 实测输出（`evidence/runs/2_solution_ref.txt:5-9`）：
 
 ```
 [global-setup] staykit 库已重建
 [global-setup] migrate ok: {"ok":true,"tables":8}
 [global-setup] seed ok: {"seed":20261227,"cities":3,"listings":24,"room_types":96,"prices":720,"reviews":200,"listing_amenities":365,"sold_out_nights":56,"reviews_listing_1":18,"listing1_first_prices":[56900,57000,46800]}
-[global-setup] build-images ok: {"seed":20261227,"listings":24,"images_per_listing":5,"widths":[320,640,1280],"files_written":0,"files_skipped":1200,"hero_original_bytes":1771213,"ms":74}
+[global-setup] build-images ok: {"seed":20261227,"listings":24,"images_per_listing":5,"widths":[320,640,1280],"files_written":0,"files_skipped":1200,"hero_original_bytes":1771213,"ms":142}
 [global-setup] staykit 已就绪 http://127.0.0.1:8206
 ```
 
@@ -48,20 +48,20 @@ npx vitest run --config vitest.config.ts -> 32 passed (32) (evidence/clone/solut
 
 ## 3. AC3 七组 32 例（main 基线 10 红 22 绿 → 参考解 32/32）
 
-基线原始输出 `evidence/runs/1_baseline_main.txt`（汇总在第 330 行）：
+基线原始输出 `evidence/runs/1_baseline_main.txt`（汇总在第 337 行）：
 
 | 组 | 红例 | 证据行与报错摘要 |
 | --- | --- | --- |
 | 断点 2/6 | b1、b5 | `:56` `tablet documentElement.scrollWidth=1288 > innerWidth=768`；`:67` b5 列数/卡片断言 |
-| 裁剪 1/6 | h1 | `:80` `移动载荷仍下发设施全文（13 项，库里共 13 项）` |
-| 图片 1/6 | i3 | `:91` `首图 src 仍指向原图: '/media/originals/1/hero.jpg'` |
+| 裁剪 1/6 | h1 | `:80` `移动载荷应恰为 11 键，实际 13 键：…amenities,price_curve` |
+| 图片 1/6 | i3 | `:98` `首图 src 仍指向原图: '/media/originals/1/hero.jpg'` |
 | 触控 2/4 | t1、t3 | `:10` t1 19 个目标 <44×44（含 `StayKit` 79.8×28、`date-*` 56×28）；`:13` t3 |
 | 降级 1/4 | d3 | `:18` 省流模式下仍渲染价格日历 |
 | 服务端 1/4 | s1 | `:22` `首屏 HTML 缺房源标题`（HTML 只有「加载中…」） |
 | 回归 2/2 | r1、r2 | `:26` 确认页 HTML 无 `BK-000001`；`:28` 未知房源 200 非 404 |
 
 参考解（`solution-ref`，`evidence/runs/2_solution_ref.txt`）：`Tests  32 passed (32)`（第 44 行），
-耗时 19.76 s，5 个测试文件全过。
+耗时 31.37 s，5 个测试文件全过。
 
 参考解实测数字（`evidence/contract_solution.json`、`evidence/layout_solution.json`）：
 
