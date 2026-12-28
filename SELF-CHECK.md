@@ -24,9 +24,9 @@
 
 | 检查 | 期望 | 实测 | 证据 |
 | --- | --- | --- | --- |
-| main 基线 | 断点 2/6、裁剪 1/6、图片 1/6、触控 2/4、降级 1/4、服务端 1/4、回归 2/2 失败（共 10 红） | 10 failed / 22 passed；红例 b1 b5 / h1 / i3 / t1 t3 / d3 / s1 / r1 r2 | `evidence/runs/1_baseline_main.txt:330` 与第 10–45 行 |
-| solution-ref | 32 passed | 32 passed (32)，19.76 s | `evidence/runs/2_solution_ref.txt:44` |
-| alt-ref | 32 passed | 32 passed (32)，19.77 s | `evidence/runs/3_alt_ref.txt:44` |
+| main 基线 | 断点 2/6、裁剪 1/6、图片 1/6、触控 2/4、降级 1/4、服务端 1/4、回归 2/2 失败（共 10 红） | 10 failed / 22 passed；红例 b1 b5 / h1 / i3 / t1 t3 / d3 / s1 / r1 r2 | `evidence/runs/1_baseline_main.txt:337` 与第 10–45 行 |
+| solution-ref | 32 passed | 32 passed (32)，31.37 s | `evidence/runs/2_solution_ref.txt:44` |
+| alt-ref | 32 passed | 32 passed (32)，31.18 s | `evidence/runs/3_alt_ref.txt:44` |
 | 判分器自身会不会放水 | 规避必须红 | evade-1 8 红、evade-2 4 红、evade-3 10 红 | `evidence/runs/4..6` |
 | 判分器是否会误伤正确实现 | 两套机制不同的正确实现都全绿 | solution（容器查询+预生成读盘）32/32；alt（媒体查询+按需生成缓存）32/32 | `evidence/runs/2..3` |
 | 契约与断言逐条对齐（2026-12-29 复核补齐） | TASK 写到的硬要求都有断言 | h4 增验 `Vary` 含 `save-data`/`accept` 与 `Cache-Control: private, max-age=30`；h1 增验移动恰 11 键、h6 增验桌面恰 17 键；r2 增验超人数→`guests`、含不可订夜→`check_in` 两类 422 | `TASK.md §3.6/§4`、`verifier/device.test.ts`、`verifier/ssr-regression.test.ts` |
