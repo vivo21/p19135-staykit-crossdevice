@@ -43,12 +43,13 @@ export async function readVariant(
   const original = await readOriginal(listingId, name);
   if (!original) return null;
 
-  let pipe = sharp(original).resize({ width, withoutEnlargement: true });
-  if (fmt.ext === "avif") pipe = pipe.avif({ quality: 45, effort: 1 });
-  else if (fmt.ext === "webp") pipe = pipe.webp({ quality: 72 });
-  else pipe = pipe.jpeg({ quality: 78 });
-
-  const buf = await pipe.toBuffer();
+  // 与 scripts/build-images.mjs 保持同一编码链（先压到 78 质量的 jpg，再转 webp/avif），
+  // 这样按需生成的字节与预生成文件逐字节一致，两套实现可以互相对账。
+  const resized = await sharp(original).resize({ width, withoutEnlargement: true }).jpeg({ quality: 78 }).toBuffer();
+  let buf: Buffer;
+  if (fmt.ext === "avif") buf = await sharp(resized).avif({ quality: 45, effort: 1 }).toBuffer();
+  else if (fmt.ext === "webp") buf = await sharp(resized).webp({ quality: 72 }).toBuffer();
+  else buf = resized;
   const entry = { buf, type: fmt.type };
   cache.set(key, entry);
   return entry;
