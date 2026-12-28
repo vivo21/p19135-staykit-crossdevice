@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getBooking } from "@/lib/bookings";
+import { loadBooking } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   if (!Number.isInteger(bookingId) || bookingId <= 0) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
-  const booking = await getBooking(bookingId);
+  const booking = await loadBooking(bookingId);
   if (!booking) return NextResponse.json({ error: "not_found" }, { status: 404 });
   return NextResponse.json(booking);
 }

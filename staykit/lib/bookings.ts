@@ -1,6 +1,6 @@
 import { query } from "./db";
 import { nightsBetween } from "./format";
-import { getListingRow, getPriceCurve } from "./listings";
+import { loadBooking, loadListingSource } from "./queries";
 import { totalForRange } from "./pricing";
 
 export interface CreateBookingInput {
@@ -25,46 +25,51 @@ export interface BookingRecord {
   created_at: string;
 }
 
+export interface FieldError {
+  field: string;
+  message: string;
+}
+
 export type CreateBookingResult =
   | { ok: true; booking: BookingRecord }
-  | { ok: false; status: number; error: string; fields?: { field: string; message: string }[] };
+  | { ok: false; status: number; error: string; fields?: FieldError[] };
 
-export async function getBooking(id: number): Promise<BookingRecord | null> {
-  const rows = await query<BookingRecord & Record<string, unknown>>(
-    `SELECT b.id, b.code, b.listing_id, l.name AS listing_name, c.name AS city,
-            to_char(b.check_in, 'YYYY-MM-DD') AS check_in,
-            to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
-            b.nights, b.guests, b.total_cents, b.status,
-            to_char(b.created_at, 'YYYY-MM-DD') AS created_at
-       FROM bookings b
-       JOIN listings l ON l.id = b.listing_id
-       JOIN cities c ON c.id = l.city_id
-      WHERE b.id = $1`,
-    [id],
-  );
-  return rows[0] ?? null;
+function isYmd(v: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(v);
 }
 
 export async function createBooking(input: CreateBookingInput): Promise<CreateBookingResult> {
-  if (
-    !Number.isInteger(input.listing_id) ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(input.check_in) ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(input.check_out) ||
-    !Number.isInteger(input.guests) ||
-    input.guests < 1
-  ) {
-    return { ok: false, status: 400, error: "bad_request" };
+  const fields: FieldError[] = [];
+  if (!Number.isInteger(input.listing_id) || input.listing_id <= 0) {
+    fields.push({ field: "listing_id", message: "房源编号不合法" });
   }
-  const row = await getListingRow(input.listing_id);
-  if (!row) return { ok: false, status: 404, error: "not_found" };
+  if (!isYmd(input.check_in)) fields.push({ field: "check_in", message: "入住日期格式应为 YYYY-MM-DD" });
+  if (!isYmd(input.check_out)) fields.push({ field: "check_out", message: "退房日期格式应为 YYYY-MM-DD" });
+  if (!Number.isInteger(input.guests) || input.guests < 1) {
+    fields.push({ field: "guests", message: "入住人数至少 1 位" });
+  }
+  if (fields.length) return { ok: false, status: 422, error: "validation_failed", fields };
 
-  // 现有实现：只算价入库，不校验日期先后与库存
+  const src = await loadListingSource(input.listing_id);
+  if (!src) return { ok: false, status: 404, error: "not_found" };
+
   const nights = nightsBetween(input.check_in, input.check_out);
-  const curve = await getPriceCurve(input.listing_id);
-  const total =
-    Number.isFinite(nights) && nights > 0
-      ? totalForRange(curve, input.check_in, input.check_out, row.cleaning_fee_cents) ?? 0
-      : 0;
+  if (!(nights > 0)) {
+    fields.push({ field: "check_out", message: "退房日期必须晚于入住日期" });
+  }
+  if (input.guests > src.maxGuests) {
+    fields.push({ field: "guests", message: `该房源最多入住 ${src.maxGuests} 位` });
+  }
+  let total = 0;
+  if (nights > 0) {
+    const computed = totalForRange(src.curve, input.check_in, input.check_out, src.row.cleaning_fee_cents);
+    if (computed === null) {
+      fields.push({ field: "check_in", message: "所选日期区间含已订满的夜晚，请调整日期" });
+    } else {
+      total = computed;
+    }
+  }
+  if (fields.length) return { ok: false, status: 422, error: "validation_failed", fields };
 
   const inserted = await query<Record<string, unknown>>(
     `WITH n AS (SELECT nextval('bookings_id_seq') AS id)
@@ -73,8 +78,7 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
      RETURNING id`,
     [input.listing_id, input.check_in, input.check_out, nights, input.guests, total],
   );
-  const id = Number(inserted[0].id);
-  const booking = await getBooking(id);
+  const booking = await loadBooking(Number(inserted[0].id));
   if (!booking) return { ok: false, status: 500, error: "internal" };
   return { ok: true, booking };
 }

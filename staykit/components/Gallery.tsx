@@ -1,28 +1,21 @@
-// 房源图集：首图 + 四张实拍。首图与实拍都给出 width/height 属性，避免图片加载后布局跳动。
-const GALLERY_NAMES = ["gallery-1", "gallery-2", "gallery-3", "gallery-4"];
+import { srcSet } from "@/lib/media";
 
-function srcSet(id: number, name: string, widths: number[]): string {
-  return widths.map((w) => `/img/${id}/${name}/${w} ${w}w`).join(", ");
-}
+// 房源图集：首图 + 四张实拍。首图给三档 srcset 并立即加载，其余懒加载；都带 width/height 防跳动。
+const GALLERY_NAMES = ["gallery-1", "gallery-2", "gallery-3", "gallery-4"];
+const WIDTHS = [320, 640, 1280];
+const SAVE_WIDTHS = [320];
 
 export default function Gallery({
   listingId,
   name,
   saveData,
-  heroMode = "variant",
 }: {
   listingId: number;
   name: string;
   saveData: boolean;
-  heroMode?: "original" | "variant";
 }) {
-  const widths = saveData ? [320] : [320, 640, 1280];
-  const heroSrc = saveData
-    ? `/img/${listingId}/hero/320`
-    : heroMode === "original"
-      ? `/media/originals/${listingId}/hero.jpg`
-      : `/img/${listingId}/hero/1280`;
-  const heroSrcSet = heroMode === "original" && !saveData ? undefined : srcSet(listingId, "hero", widths);
+  const widths = saveData ? SAVE_WIDTHS : WIDTHS;
+  const heroSrc = `/img/${listingId}/hero/${saveData ? 320 : 1280}`;
   const galleryBase = saveData ? 320 : 640;
 
   return (
@@ -31,10 +24,11 @@ export default function Gallery({
         <img
           data-testid="hero-image"
           src={heroSrc}
-          srcSet={heroSrcSet}
+          srcSet={srcSet(listingId, "hero", widths)}
           sizes="(max-width: 640px) 100vw, 880px"
           width={1280}
           height={853}
+          fetchPriority="high"
           alt={`${name} 主图`}
         />
       </div>

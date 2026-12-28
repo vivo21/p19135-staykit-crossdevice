@@ -1,6 +1,5 @@
-"use client";
-
-// pk-price-calendar：价格日历，按晚展示房价与可订状态
+// pk-price-calendar：价格日历（服务端组件，随 HTML 直出，不下发客户端脚本）。
+// 省流模式下页面不会渲染本组件，其标记与数据都不会出现在响应里。
 import { formatCny } from "@/lib/format";
 import type { NightPrice } from "@/lib/pricing";
 

@@ -1,5 +1,7 @@
-import { listListingCards } from "@/lib/listings";
+import SiteFooter from "@/components/SiteFooter";
+import SiteHeader from "@/components/SiteHeader";
 import { formatCny } from "@/lib/format";
+import { listListingCards } from "@/lib/listings";
 
 export const dynamic = "force-dynamic";
 
@@ -7,14 +9,7 @@ export default async function HomePage() {
   const cards = await listListingCards();
   return (
     <div className="page">
-      <header className="topbar">
-        <a className="brand" href="/">
-          StayKit
-        </a>
-        <nav className="nav" aria-label="主导航">
-          <a href="/">全部民宿</a>
-        </nav>
-      </header>
+      <SiteHeader />
       <main className="home">
         <h1>精选民宿</h1>
         <div className="home-grid">
@@ -28,13 +23,7 @@ export default async function HomePage() {
           ))}
         </div>
       </main>
-      <footer className="footer" data-testid="footer">
-        <span>StayKit 民宿预订</span>
-        <span>全合成演示数据</span>
-        <span>客服热线 400-000-0000</span>
-        <span>服务时间 9:00–21:00</span>
-        <span>© 2026 StayKit</span>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

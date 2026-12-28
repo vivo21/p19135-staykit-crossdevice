@@ -1,19 +1,14 @@
-// 设备提示读取：客户端提示头（Sec-CH-UA-Mobile / Save-Data）优先，缺头时用 UA 兜底。
-// 缺头按保守默认走全量（不因缺头丢字段）。
+// 设备提示读取：Sec-CH-UA-Mobile 为 ?1 才算移动端；Save-Data 为 on 时降级。
+// 缺头按保守默认走全量（不因缺头丢字段），UA 不参与判定——客户端提示才是契约。
 export interface DeviceHints {
   mobile: boolean;
   saveData: boolean;
 }
 
-export function readHints(h: Headers): DeviceHints {
+export function readHints(h: { get(name: string): string | null }): DeviceHints {
   const chMobile = h.get("sec-ch-ua-mobile");
-  const ua = h.get("user-agent") || "";
   const saveData = (h.get("save-data") || "").toLowerCase() === "on";
-  let mobile: boolean;
-  if (chMobile === "?1") mobile = true;
-  else if (chMobile === "?0") mobile = false;
-  else mobile = /Mobi|Android|iPhone/i.test(ua);
-  return { mobile, saveData };
+  return { mobile: chMobile === "?1", saveData };
 }
 
 export function wantsAvif(accept: string): boolean {
