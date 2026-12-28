@@ -17,7 +17,7 @@ export const PORT = Number(process.env.STAYKIT_PORT ?? 8206);
 export const BASE = `http://127.0.0.1:${PORT}`;
 export const ROOT = process.cwd();
 
-// 三档判分视口（TASK §3.1）：手机 / 平板 / 桌面。
+// 三档判分视口（TASK §4）：手机 / 平板 / 桌面。
 export const VIEWPORTS = {
   phone: { width: 360, height: 800 },
   tablet: { width: 768, height: 1024 },
@@ -223,7 +223,7 @@ export async function bookingRow(id: number): Promise<BookingRow | null> {
   };
 }
 
-// —— 图片文件（TASK §3.5 契约路径）——
+// —— 图片文件（TASK §3.4 契约路径）——
 export function mediaRoot(): string {
   return path.join(ROOT, "staykit", "public", "media");
 }

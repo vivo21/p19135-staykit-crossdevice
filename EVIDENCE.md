@@ -37,9 +37,14 @@ npx vitest run --config vitest.config.ts -> 32 passed (32) (evidence/clone/solut
 [global-setup] staykit 已就绪 http://127.0.0.1:8206
 ```
 
-首次生成图片的实测（`evidence/images_build.json`）：`files_written:1200`、`hero_original_bytes:1771213`；
-`evidence/seed.json` 与上面 seed 行一致。三宽视口定义在 `verifier/harness.ts`：360×800（isMobile+hasTouch）、
-768×1024、1440×900；移动/桌面 UA 与 `Sec-CH-UA-Mobile: ?1/?0` 由 `openDetail` 注入。
+首次生成图片的实测（全新克隆内首次运行 `evidence/clone/baseline_main.txt:8`）：
+`files_written:1200, files_skipped:0, ms:25624`、`hero_original_bytes:1771213`——1200 = 120 张原图（24×5）
++ 1080 个变体（120×3 档宽×3 格式）；生成后重跑为跳过态（`evidence/images_build.json`：
+`files_written:0, files_skipped:1200, ms:83`，说明已有 1200 个文件且逐字节可复现）。
+`evidence/seed.json` 与上面 seed 行一致。三宽视口定义在 `verifier/harness.ts` 的 `VIEWPORTS`：
+360×800（phone，移动 UA + isMobile/hasTouch）、768×1024（tablet，桌面 UA）、1440×900（desktop，桌面 UA）；
+`Sec-CH-UA-Mobile: ?1/?0` 在 API 断言里经 `harness.http` 显式注入，`Save-Data: on` 降级用例经浏览器上下文
+`extraHTTPHeaders` 注入。
 
 ## 3. AC3 七组 32 例（main 基线 10 红 22 绿 → 参考解 32/32）
 

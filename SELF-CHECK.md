@@ -1,7 +1,7 @@
 # SELF-CHECK.md — 交付前自查记录
 
 > 对照投标 AC1–AC5 与项目交付纪律逐项自查：每条给出检查方法、实测结果与证据位置。
-> 检查日期 2026-12-28，环境见 `evidence/versions.txt`。
+> 检查日期 2026-12-28，2026-12-29 复核修整并重跑，环境见 `evidence/versions.txt`。
 
 ## 1. 交付物逐项核对（AC1）
 
@@ -10,7 +10,7 @@
 | TASK.md | ✓ 230 行，含背景/契约/32 例说明/参考解五步/AC 映射/偏差 | 根目录 |
 | trajectory.md | ✓ 3 轮（复现六项 → 断点与裁剪 → 图片/触控/水合与规避） | 根目录 |
 | staykit 初始 30 / 参考解 38 源文件 | ✓ 口径 `ts|tsx|js|mjs|css + package.json`：29+1 / 37+1（全量受控 32 / 40） | `git ls-tree -r --name-only main staykit` |
-| migrations 与图片变体生成脚本 | ✓ `scripts/migrate.js`（8 表幂等）、`scripts/build-images.mjs`（1200 变体） | `evidence/seed.json`、`evidence/images_build.json` |
+| migrations 与图片变体生成脚本 | ✓ `scripts/migrate.js`（8 表幂等）、`scripts/build-images.mjs`（120 张原图 + 1080 个变体 = 1200 个文件） | `evidence/seed.json`、`evidence/clone/baseline_main.txt:8`、`evidence/images_build.json` |
 | solution/fix.patch | ✓ 2035 行，克隆内 `git apply` 成功 | `evidence/clone/clone_summary.txt` |
 | alt/fix.patch | ✓ 2048 行，`git apply --check` 通过 | `EVIDENCE.md §6` |
 | verifier 8 文件 32 例 | ✓ `run.sh`+`harness.ts`+`global-setup.mts`+5 测试文件；`grep -c "  test("` 合计 32 | `verifier/` |
@@ -29,6 +29,7 @@
 | alt-ref | 32 passed | 32 passed (32)，19.77 s | `evidence/runs/3_alt_ref.txt:44` |
 | 判分器自身会不会放水 | 规避必须红 | evade-1 8 红、evade-2 4 红、evade-3 10 红 | `evidence/runs/4..6` |
 | 判分器是否会误伤正确实现 | 两套机制不同的正确实现都全绿 | solution（容器查询+预生成读盘）32/32；alt（媒体查询+按需生成缓存）32/32 | `evidence/runs/2..3` |
+| 契约与断言逐条对齐（2026-12-29 复核补齐） | TASK 写到的硬要求都有断言 | h4 增验 `Vary` 含 `save-data`/`accept` 与 `Cache-Control: private, max-age=30`；h1 增验移动恰 11 键、h6 增验桌面恰 17 键；r2 增验超人数→`guests`、含不可订夜→`check_in` 两类 422 | `TASK.md §3.6/§4`、`verifier/device.test.ts`、`verifier/ssr-regression.test.ts` |
 
 ## 3. 测试是否真能拦住缺陷（反向验证）
 
@@ -47,7 +48,7 @@
 | 两实现 18 个变体哈希相同 | 18/18 SAME（预生成文件哈希 = solution HTTP 响应 = alt 按需响应） | `evidence/variant_hash_compare.txt` |
 | 两实现三宽布局实测相同 | `scrollWidth/rootOffsetWidth/列数/预订栏` `deepEqual=true` | `evidence/layout_compare.txt` |
 | 两实现三宽整页截图逐字节相同 | 3 组 PNG sha256 两两相同 | `evidence/screenshot_hashes.txt` |
-| 种子与图片产物可复现 | `seed.json` 固定 SEED 输出；`build-images` 跳过 1200 已存在文件（逐字节复现） | `evidence/seed.json`、`evidence/images_build.json` |
+| 种子与图片产物可复现 | `seed.json` 固定 SEED 输出；`build-images` 跳过 1200 个已存在文件（120 原图 + 1080 变体，逐字节复现） | `evidence/seed.json`、`evidence/images_build.json` |
 
 ## 5. 全新空目录克隆复验（AC2）
 
@@ -76,11 +77,11 @@ npx vitest run (solution)                32 passed (32)
 
 ## 7. 文档口径与代码一致性
 
-- 文中数字（458 B / 6221 B / 13.583 / 18/18 / 1200 变体 / 1,771,213 B / 8 表 / 24 民宿 / 96 房型 / 720 晚房价 /
+- 文中数字（458 B / 6221 B / 13.583 / 18/18 / 120 原图 + 1080 变体 / 1,771,213 B / 8 表 / 24 民宿 / 96 房型 / 720 晚房价 /
   200 评论）全部来自 `evidence/*.json|txt` 原始输出，可当场复核。
 - 偏差如实写在 `TASK.md §8`：evade-1 的拦截例（b1 补了 offsetWidth 断言）、源文件计数口径、
   evade-3 实际红 10 例、s4 的时区/币种口径。
-- 未完成标记扫描：六分支 `git grep -i` 三类标记词 0 命中（本条元陈述不写字面量）；所有 `data-testid` 与契约字段在 TASK 与 verifier 中同名。
+- 未完成标记扫描：六分支用 `git grep -iE` 扫描常见未完成/示例类标记词（本条不写字面量），源码、文档、verifier 与证据 0 命中；唯一命中在 `package-lock.json` 的 3 行，是 vitest 官方依赖包名恰好包含其中一个词形，属锁文件固定内容，不是未完成标记，已如实申报。所有判分用 `data-testid`/class 与契约字段在 TASK §3.6 与 verifier 中同名。
 
 ## 8. 尚未验证 / 边界
 

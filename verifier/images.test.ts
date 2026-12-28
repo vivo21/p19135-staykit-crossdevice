@@ -1,4 +1,4 @@
-// i1–i6 图片变体（TASK §7）：三档 srcset、内容协商 AVIF/WebP、首屏不直出原图、
+// i1–i6 图片变体（TASK §4）：三档 srcset、内容协商 AVIF/WebP、首屏不直出原图、
 // 未预生成宽度回退原图、宽高属性防跳动、非首图懒加载。
 import fs from "node:fs";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";

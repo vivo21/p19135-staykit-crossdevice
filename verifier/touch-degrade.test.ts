@@ -1,6 +1,6 @@
-// t1–t4 触控（TASK §7）：交互目标 ≥ 44×44、相邻可点区间距 ≥ 8、人数与日期选择器可点、
+// t1–t4 触控（TASK §4）：交互目标 ≥ 44×44、相邻可点区间距 ≥ 8、人数与日期选择器可点、
 // 视口不禁用缩放且底栏不遮内容。
-// d1–d4 降级（TASK §7）：Save-Data 开启时不出自动播放视频、图片只取 320 档、不下发价格日历脚本；
+// d1–d4 降级（TASK §4）：Save-Data 开启时不出自动播放视频、图片只取 320 档、不下发价格日历脚本；
 // 关闭后恢复完整资源。
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import type { Browser } from "playwright-core";

@@ -3,7 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { wantsAvif, wantsWebp } from "./device";
 
-// 图片变体契约（TASK §3.5）：三档宽度 × 三种格式。与 solution 的预生成读盘不同，
+// 图片变体契约（TASK §3.4）：三档宽度 × 三种格式。与 solution 的预生成读盘不同，
 // alt 实现按需从原图现算并放进进程内缓存，第一次请求付编码成本，之后命中缓存。
 export const ALLOWED_WIDTHS = [320, 640, 1280] as const;
 export const IMAGE_NAMES = ["hero", "gallery-1", "gallery-2", "gallery-3", "gallery-4"] as const;
