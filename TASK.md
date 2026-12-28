@@ -7,21 +7,27 @@
 ## 1. 题目背景
 
 `staykit` 是一个民宿预订详情门户：首页列 24 家民宿，详情页 `/listings/[id]` 展示图集、介绍、设施、
-价格日历、住客点评与预订面板，提交后跳到 `/bookings/[id]` 确认页。**初始工程能跑、能下单，但只按
-1280 固定宽度排版**：
+价格日历、住客点评与预订面板，提交后跳到 `/bookings/[id]` 确认页。**初始工程（`main`）能跑、能下单，
+但跨端适配只做了一半**：`verifier/` 32 例基线 **10 红 22 绿**，实际缺口是：
 
-- 整页 `.page { width: 1280px }`，手机 360 宽下 `documentElement.scrollWidth` 到 1288，横向滚动条横飞；
-  日期条、设施表、页脚、标题都撑破视口；预订栏在手机上是普通块而不是底部固定栏；按钮普遍 28 像素高。
-- `GET /api/listings/1` 对所有设备下发同一份载荷：移动端也能拿到 885 字长描述、13 项设施全文、
-  30 晚价格曲线与点评预览，体积 6221 B；`Vary` 里没有设备提示维度，缓存不区分手机与桌面。
-- 图集首图直接 `src=/media/originals/1/hero.jpg`（1,771,213 B 原图），`/img/[id]/[name]/[width]`
-  路由虽支持三档宽度与 avif/webp/jpg 协商，但页面根本没用它；非首图有懒加载、首图无 `fetchPriority`。
-- 详情页是 `"use client"` 外壳，`useEffect` 里 `fetch("/api/listings/1")` 后才渲染，首屏 HTML 只有
-  「加载中…」；`/listings/999999` 这种不存在的房源返回 200 而不是 404；`POST /api/bookings` 不校验
-  日期先后与库存，任何输入都 201；下单确认页也是客户端取数，首屏 HTML 无订单号。
-- `Save-Data: on` 时页面照旧渲染自动播放的视频与价格日历，图片照旧取 640/1280 档。
+- **布局**：`.page { width: 1280px }`，只有 ≤640px 一条把预订栏固定到底部的媒体查询；平板 768 下
+  `documentElement.scrollWidth=1288` 横向溢出；评论网格写死 `repeat(4, 1fr)`，详情页只渲染载荷里的
+  点评预览（移动 0 条、桌面 3 条），而契约要求各宽 ≥6 张卡片且列数 1 / 2 / ≥3（b1、b5 红）。
+- **设备裁剪**：接口已按 `Sec-CH-UA-Mobile` 分叉，带 `Vary: Sec-CH-UA-Mobile, Save-Data, Accept`、
+  ETag 与 `Cache-Control: private, max-age=30`；但移动端只省掉长描述、房东与点评等字段，仍照发 13 项
+  设施全文与 30 晚价格曲线（共 13 键，契约要求恰 11 键），`lib/device.ts` 还会用 UA 兜底（h1 红）。
+- **图片**：画廊已用 `/img/...` 三档 `srcset` 并按 `Accept` 协商格式；但详情页首图传 `heroMode="original"`，
+  直出 `/media/originals/1/hero.jpg`（1,771,213 B 原图），也没有 `fetchPriority`（i3 红）。
+- **触控**：顶栏链接与导航、日期按钮（56×28）、人数步进（28×28）低于 44×44（t1、t3 红）。
+- **降级**：`Save-Data: on` 时首屏视频已不渲染、图片已只取 320 档；但价格日历仍照常渲染，
+  `PriceCalendar.tsx` 仍是 `"use client"`、带 `pk-price-calendar` 标记的脚本会随页面下发（d3 红）。
+- **服务端渲染与回归**：详情页是 `"use client"` 外壳（`DetailClient.tsx`），`useEffect` 里
+  `fetch("/api/listings/1")` 后才渲染，首屏 HTML 只有「加载中…」（s1 红）；`/listings/999999` 不存在时
+  页面仍以 200 渲染「房源不存在」而非 404，`POST /api/bookings` 只校验格式与房源存在，不校验日期先后、
+  库存与人数上限（r2 红）；确认页 `BookingClient.tsx` 同样客户端取数，首屏 HTML 无订单号（r1 红）。
 
-**任务**：按本文件第 3–7 节的契约把 `main` 改成跨端可用的详情门户，使 `verifier/` 七组 32 例全绿：
+**任务**：按本文件第 3–4 节的契约与判分口径改造 `main`，把这 10 个红例转绿并保持其余 22 例通过，
+使 `verifier/` 七组 32 例全绿：
 
 1. **断点布局**：360 / 768 / 1440 三宽下整页不横向滚动、布局宽度不超视口；日期条只在条内横滑；
    预订栏手机底部固定而桌面在右栏；长标题两行省略不撑破；评论网格列数随宽度变化（1/2/≥3）；
@@ -182,6 +188,8 @@ house_rules[], host{name,since,response_rate}, reviews[≤3 条]
 ≤640 的视口用移动 UA 且 `isMobile/hasTouch=true`，其余用桌面 UA；`Sec-CH-UA-Mobile: ?1/?0` 在 API 断言里经
 `harness.http` 显式注入，`Save-Data: on` 降级用例经浏览器上下文 `extraHTTPHeaders` 注入。
 `openDetail` 以 `domcontentloaded` 打开页面并等待 `[data-testid="reserve-btn"]`（20 s）。
+§3 是完整契约（参考解与第二实现都满足）；本节表格列出的是 verifier 实际断言。个别展示性细节（如 hero 的
+`fetchPriority="high"`）写在契约里但未单独设断言，不影响判分。
 
 | 组 | 文件 | 例 | 断言要点 |
 | --- | --- | --- | --- |
@@ -256,3 +264,8 @@ availableRange/expectedTotal/formatCny/bookingRow`），不读实现里的函数
    原因见第 6 节末条；结论不变——规避被拦下。
 4. **时区一致性（s4）**：断言的是 `America/Los_Angeles` 与 `Asia/Tokyo` 两个时区下页面总价与日期一致，
    币种格式由 `lib/format.ts` 的 `formatCny` 统一（`¥` + 千分位，整元无小数），不涉多币种。
+5. **初始工程状态**：投标文案把现有站点描述成「只按 1280 固定排版、所有设备同一份载荷、主图原图直出、
+   Save-Data 不降级」。实际 `main` 是**半适配起点**：已有响应式预订栏/日期条、`Vary`/ETag/`Cache-Control`、
+   画廊三档 `srcset` 与 `Accept` 协商、Save-Data 关视频与降图；缺口是 §1 列的六类 10 个红例（移动载荷
+   13 键而非 17 键全量）。基线红例分组与投标一致（断点 2/6、裁剪 1/6、图片 1/6、触控 2/4、降级 1/4、
+   服务端 1/4、回归 2/2，共 10 红），只是起点比投标文案描述得更靠后。
