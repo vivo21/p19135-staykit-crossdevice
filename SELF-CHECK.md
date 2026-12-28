@@ -53,8 +53,10 @@
 ## 5. 全新空目录克隆复验（AC2）
 
 ```
-D:/ClawHunt/var/_p19135-clone-check  (git clone -b main)
-npm ci                                   exit 0
+D:/ClawHunt/var/audit19135/clone/main  (git clone -b main @ 543d966)
+sha256sum -c MANIFEST.sha256             86/86 OK
+git apply --check solution/fix.patch     exit 0（alt/fix.patch 同为 0）
+npm ci --no-audit --no-fund              exit 0（102 packages，34 s）
 npm run build (main)                     exit 0
 npx vitest run (main)                    10 failed | 22 passed (32)
 git apply solution/fix.patch             exit 0
@@ -62,7 +64,8 @@ npm run build (solution)                 exit 0
 npx vitest run (solution)                32 passed (32)
 ```
 
-原始输出：`evidence/clone/{npm_ci,baseline_main,solution_patch}.txt` 与 `clone_summary.txt`。
+原始输出：`evidence/clone/{npm_ci,baseline_main,solution_patch}.txt` 与 `clone_summary.txt`
+（`baseline_main.txt` 第 8 行首次生成 1200 个文件、耗时 35373 ms；汇总在第 337 行）。
 
 ## 6. MANIFEST 自检（按分支自有口径）
 
@@ -72,8 +75,9 @@ npx vitest run (solution)                32 passed (32)
   （条目数 = 该分支受控文件数 − `MANIFEST.sha256` 自身；各分支另含 1 个 `MANIFEST.sha256`）。
 - 复验方式：每个分支重新 `git clone -b <branch> file:///D:/ClawHunt/deliverables/p19135-staykit-crossdevice <空目录>`，
   再 `sha256sum -c MANIFEST.sha256`。
-- 复验结果（2026-12-28 实测）：`main` 86/86 OK；`solution-ref` 94/94 OK；`alt-ref` 94/94 OK；
-  `evade-1` 94/94 OK；`evade-2` 94/94 OK；`evade-3` 95/95 OK（无 FAILED）。
+- 复验结果（2026-12-29 实测，clone HEAD：main `543d966`、solution-ref `a31b0d8`、alt-ref `10b7816`、
+  evade-1 `86e8db5`、evade-2 `68eb2fa`、evade-3 `8733402`）：`main` 86/86 OK；`solution-ref` 94/94 OK；
+  `alt-ref` 94/94 OK；`evade-1` 94/94 OK；`evade-2` 94/94 OK；`evade-3` 95/95 OK（无 FAILED）。
 
 ## 7. 文档口径与代码一致性
 
