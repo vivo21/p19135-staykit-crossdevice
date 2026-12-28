@@ -69,8 +69,10 @@ npx vitest run (solution)                32 passed (32)
   分支同步 main 的文档与证据后各自重算（不同分支代码文件数不同，故条目数不同）。
 - 条目数：`main` 86 项；`solution-ref` / `alt-ref` / `evade-1` / `evade-2` 各 94 项；`evade-3` 95 项
   （条目数 = 该分支受控文件数 − `MANIFEST.sha256` 自身；各分支另含 1 个 `MANIFEST.sha256`）。
-- 复验方式：每个分支重新 `git clone -b <branch>` 到空目录，`sha256sum -c MANIFEST.sha256` 全部 `OK`。
-  记录见 `evidence/clone/manifest_check.txt`。
+- 复验方式：每个分支重新 `git clone -b <branch> file:///D:/ClawHunt/deliverables/p19135-staykit-crossdevice <空目录>`，
+  再 `sha256sum -c MANIFEST.sha256`。
+- 复验结果（2026-12-28 实测）：`main` 86/86 OK；`solution-ref` 94/94 OK；`alt-ref` 94/94 OK；
+  `evade-1` 94/94 OK；`evade-2` 94/94 OK；`evade-3` 95/95 OK（无 FAILED）。
 
 ## 7. 文档口径与代码一致性
 
