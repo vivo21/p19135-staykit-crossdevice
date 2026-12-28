@@ -1,0 +1,8 @@
+fresh clone check (D:/ClawHunt/var/_p19135-clone-check, cloned from main)
+clone HEAD: 064f8a7 docs: TASK/README/SOURCES/trajectory + 契约/变体/布局/截图比对证据
+1) npm ci                                  -> exit 0 (npm_ci.txt)
+2) npm run build (main)                    -> exit 0
+3) npx vitest run (main baseline)          -> exit 1, Tests 10 failed | 22 passed (32) (baseline_main.txt)
+4) git apply solution/fix.patch            -> exit 0
+5) npm run build (solution)                -> exit 0
+6) npx vitest run (solution)               -> exit 0, Tests 32 passed (32) (solution_patch.txt)

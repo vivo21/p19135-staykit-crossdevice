@@ -4,3 +4,5 @@ staykit/.next/
 staykit/public/media/
 *.log
 .verifier-*.log
+
+*.tsbuildinfo

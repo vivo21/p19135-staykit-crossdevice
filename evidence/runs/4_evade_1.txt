@@ -1,0 +1,356 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.8 D:/ClawHunt/deliverables/p19135-staykit-crossdevice
+
+[global-setup] staykit 库已重建
+[global-setup] migrate ok: {"ok":true,"tables":8}
+[global-setup] seed ok: {"seed":20261227,"cities":3,"listings":24,"room_types":96,"prices":720,"reviews":200,"listing_amenities":365,"sold_out_nights":56,"reviews_listing_1":18,"listing1_first_prices":[56900,57000,46800]}
+[global-setup] build-images ok: {"seed":20261227,"listings":24,"images_per_listing":5,"widths":[320,640,1280],"files_written":0,"files_skipped":1200,"hero_original_bytes":1771213,"ms":74}
+[global-setup] staykit 已就绪 http://127.0.0.1:8206
+ × verifier/touch-degrade.test.ts > 触控 > t1 交互目标不小于 44×44 像素 346ms
+   → 以下交互目标小于 44×44：[{"id":"StayKit","w":24.7,"h":12.4},{"id":"全部民宿","w":22.5,"h":12.4},{"id":"住客点评","w":22.5,"h":12.4},{"id":"date-2027-01-01","w":18,"h":15.8},{"id":"date-2027-01-02","w":18,"h":15.8},{"id":"date-2027-01-03","w":18,"h":15.8},{"id":"date-2027-01-04","w":18,"h":15.8},{"id":"date-2027-01-05","w":18,"h":15.8}]: expected [ { testid: '', …(3) }, …(19) ] to deeply equal []
+ × verifier/touch-degrade.test.ts > 触控 > t2 相邻可点区间距不小于 8 像素
+   → 相邻目标间距不足 8px：[{"group":"date-strip","gap":3.375},{"group":"date-strip","gap":3.375},{"group":"date-strip","gap":3.375},{"group":"date-strip","gap":3.375},{"group":"date-strip","gap":3.375},{"group":"date-strip","gap":3.375}]: expected [ Array(15) ] to deeply equal []
+ × verifier/touch-degrade.test.ts > 触控 > t3 人数与日期选择器可点且尺寸达标
+   → 加人按钮宽 12.375 < 44: expected 12.375 to be greater than or equal to 43.5
+ × verifier/touch-degrade.test.ts > 触控 > t4 不禁用缩放且底栏不遮内容 494ms
+   → 页脚底边 -4078.66796875 被底栏（顶边 -4096.66796875）遮住: expected -4078.66796875 to be less than or equal to -4095.66796875
+ ✓ verifier/touch-degrade.test.ts > 省流降级 > d1 省流模式下首屏无自动播放视频
+ ✓ verifier/touch-degrade.test.ts > 省流降级 > d2 省流模式下图片只取 320 档
+ ✓ verifier/touch-degrade.test.ts > 省流降级 > d3 省流模式下不下发价格日历脚本
+ ✓ verifier/touch-degrade.test.ts > 省流降级 > d4 关闭省流后恢复完整资源
+ ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s1 首屏 HTML 直出标题、价格与可订日期
+ ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s2 深链刷新 200 且回显查询参数
+ ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s3 水合无失配警告 1704ms
+ ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s4 两端时区与币种格式一致 377ms
+ ✓ verifier/ssr-regression.test.ts > 回归 > r1 桌面旧下单流程可用且确认页服务端直出
+ ✓ verifier/ssr-regression.test.ts > 回归 > r2 错误态与 404
+ × verifier/breakpoints.test.ts > 断点布局 > b1 三宽下页面不横向滚动
+   → phone 布局宽度 offsetWidth=1280 超出视口 360（固定宽度再缩放不算适配）: expected 1280 to be less than or equal to 361
+ × verifier/breakpoints.test.ts > 断点布局 > b2 日期条只在条内横滑
+   → 日期条自身宽度超出视口: expected 1214 to be less than or equal to 361
+ × verifier/breakpoints.test.ts > 断点布局 > b3 预订栏手机底部固定、桌面在右栏
+   → 手机预订栏底边 1871.33203125 未贴住视口底部 800: expected 1071.33203125 to be less than or equal to 2
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b4 长标题省略不撑破布局 529ms
+ × verifier/breakpoints.test.ts > 断点布局 > b5 评论网格列数随宽度变化 588ms
+   → 手机列数 3 应为 1: expected 3 to be 1 // Object.is equality
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b6 页脚折行不溢出 522ms
+ ✓ verifier/images.test.ts > 图片变体 > i1 画廊图 srcset 含 320 / 640 / 1280 三档
+ ✓ verifier/images.test.ts > 图片变体 > i2 图片按 Accept 内容协商返回 AVIF 或 WebP
+ ✓ verifier/images.test.ts > 图片变体 > i3 首屏不直出原图
+ ✓ verifier/images.test.ts > 图片变体 > i4 未预生成的宽度回退原图
+ ✓ verifier/images.test.ts > 图片变体 > i5 图片带宽高属性且比例与真实一致
+ ✓ verifier/images.test.ts > 图片变体 > i6 非首图懒加载、首图立即加载
+ ✓ verifier/device.test.ts > 设备裁剪 > h1 移动提示头下不下发长描述与设施全文
+ ✓ verifier/device.test.ts > 设备裁剪 > h2 桌面提示头下发全量
+ ✓ verifier/device.test.ts > 设备裁剪 > h3 缺设备提示头按保守默认走全量
+ ✓ verifier/device.test.ts > 设备裁剪 > h4 缓存键含设备提示维度
+ ✓ verifier/device.test.ts > 设备裁剪 > h5 同 URL 两头响应字节比达标
+ ✓ verifier/device.test.ts > 设备裁剪 > h6 载荷字段集按设备严格区分
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier/breakpoints.test.ts > 断点布局 > b1 三宽下页面不横向滚动
+AssertionError: phone 布局宽度 offsetWidth=1280 超出视口 360（固定宽度再缩放不算适配）: expected 1280 to be less than or equal to 361
+ ❯ verifier/breakpoints.test.ts:47:9
+     45|         m.rootLayoutW,
+     46|         `${name} 布局宽度 offsetWidth=${m.rootLayoutW} 超出视口 ${m.w}…
+     47|       ).toBeLessThanOrEqual(m.w + 1);
+       |         ^
+     48|       expect(m.rootRight, `${name} 页面根节点右边界 ${m.rootRight} 超…
+     49|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  verifier/breakpoints.test.ts > 断点布局 > b2 日期条只在条内横滑
+AssertionError: 日期条自身宽度超出视口: expected 1214 to be less than or equal to 361
+ ❯ verifier/breakpoints.test.ts:73:42
+     71|       }
+     72|       if (name === "phone") {
+     73|         expect(m.clientW, "日期条自身宽度超出视口").toBeLessThanOrEqua…
+       |                                          ^
+     74|         expect(m.scrollW, `日期条未在条内横滑（scrollWidth=${m.scrollW…
+     75|         expect(m.right, "日期条溢出所在容器").toBeLessThanOrEqual(m.pa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  verifier/breakpoints.test.ts > 断点布局 > b3 预订栏手机底部固定、桌面在右栏
+AssertionError: 手机预订栏底边 1871.33203125 未贴住视口底部 800: expected 1071.33203125 to be less than or equal to 2
+ ❯ verifier/breakpoints.test.ts:98:80
+     96|     await phone.context().close();
+     97|     expect(pm.pos, "手机预订栏未固定在视口").toBe("fixed");
+     98|     expect(Math.abs(pm.bottom - pm.h), `手机预订栏底边 ${pm.bottom} 未…
+       |                                                                                ^
+     99|     expect(pm.left, "手机预订栏未贴左边界").toBeLessThanOrEqual(1);
+    100|     expect(pm.right, "手机预订栏未铺满宽度").toBeGreaterThanOrEqual(pm…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  verifier/breakpoints.test.ts > 断点布局 > b5 评论网格列数随宽度变化
+AssertionError: 手机列数 3 应为 1: expected 3 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 3
+
+ ❯ verifier/breakpoints.test.ts:150:49
+    148|       got[name] = cols.n;
+    149|     }
+    150|     expect(got.phone, `手机列数 ${got.phone} 应为 1`).toBe(1);
+       |                                                 ^
+    151|     expect(got.tablet, `平板列数 ${got.tablet} 应为 2`).toBe(2);
+    152|     expect(got.desktop, `桌面列数 ${got.desktop} 应不小于 3`).toBeGrea…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  verifier/touch-degrade.test.ts > 触控 > t1 交互目标不小于 44×44 像素
+AssertionError: 以下交互目标小于 44×44：[{"id":"StayKit","w":24.7,"h":12.4},{"id":"全部民宿","w":22.5,"h":12.4},{"id":"住客点评","w":22.5,"h":12.4},{"id":"date-2027-01-01","w":18,"h":15.8},{"id":"date-2027-01-02","w":18,"h":15.8},{"id":"date-2027-01-03","w":18,"h":15.8},{"id":"date-2027-01-04","w":18,"h":15.8},{"id":"date-2027-01-05","w":18,"h":15.8}]: expected [ { testid: '', …(3) }, …(19) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "h": 12.4,
++     "testid": "",
++     "text": "StayKit",
++     "w": 24.7,
++   },
++   Object {
++     "h": 12.4,
++     "testid": "",
++     "text": "全部民宿",
++     "w": 22.5,
++   },
++   Object {
++     "h": 12.4,
++     "testid": "",
++     "text": "住客点评",
++     "w": 22.5,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-01",
++     "text": "01-01¥569",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-02",
++     "text": "01-02¥570",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-03",
++     "text": "01-03¥468",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-04",
++     "text": "01-04¥456",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-05",
++     "text": "01-05¥452",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-06",
++     "text": "01-06¥449",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-07",
++     "text": "01-07¥441",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-08",
++     "text": "01-08¥562",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-09",
++     "text": "01-09¥554",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-10",
++     "text": "01-10¥439",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-11",
++     "text": "01-11¥442",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-12",
++     "text": "01-12¥454",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-13",
++     "text": "01-13¥437",
++     "w": 18,
++   },
++   Object {
++     "h": 15.8,
++     "testid": "date-2027-01-14",
++     "text": "01-14¥445",
++     "w": 18,
++   },
++   Object {
++     "h": 12.4,
++     "testid": "guest-minus",
++     "text": "−",
++     "w": 12.4,
++   },
++   Object {
++     "h": 12.4,
++     "testid": "guest-plus",
++     "text": "＋",
++     "w": 12.4,
++   },
++   Object {
++     "h": 12.4,
++     "testid": "reserve-btn",
++     "text": "立即预订",
++     "w": 27,
++   },
++ ]
+
+ ❯ verifier/touch-degrade.test.ts:50:7
+     48|       bad,
+     49|       `以下交互目标小于 44×44：${JSON.stringify(bad.slice(0, 8).map((b…
+     50|     ).toEqual([]);
+       |       ^
+     51|   });
+     52| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  verifier/touch-degrade.test.ts > 触控 > t2 相邻可点区间距不小于 8 像素
+AssertionError: 相邻目标间距不足 8px：[{"group":"date-strip","gap":3.375},{"group":"date-strip","gap":3.375},{"group":"date-strip","gap":3.375},{"group":"date-strip","gap":3.375},{"group":"date-strip","gap":3.375},{"group":"date-strip","gap":3.375}]: expected [ Array(15) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "date-strip",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "nav",
++   },
++   Object {
++     "gap": 3.375,
++     "group": "nav",
++   },
++ ]
+
+ ❯ verifier/touch-degrade.test.ts:75:68
+     73|     expect(gaps.length, "可检查的相邻目标对过少").toBeGreaterThan(5);
+     74|     const bad = gaps.filter((g) => g.gap < 8 - 0.5);
+     75|     expect(bad, `相邻目标间距不足 8px：${JSON.stringify(bad.slice(0, 6…
+       |                                                                    ^
+     76|   });
+     77| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  verifier/touch-degrade.test.ts > 触控 > t3 人数与日期选择器可点且尺寸达标
+AssertionError: 加人按钮宽 12.375 < 44: expected 12.375 to be greater than or equal to 43.5
+ ❯ verifier/touch-degrade.test.ts:84:54
+     82|     expect(plus, "缺少加人按钮 [data-testid=\"guest-plus\"]").not.toBe…
+     83|     expect(date5, "缺少日期按钮 [data-testid=\"date-2027-01-05\"]").no…
+     84|     expect(plus!.width, `加人按钮宽 ${plus!.width} < 44`).toBeGreaterT…
+       |                                                      ^
+     85|     expect(plus!.height, `加人按钮高 ${plus!.height} < 44`).toBeGreate…
+     86|     expect(date5!.width, `日期按钮宽 ${date5!.width} < 44`).toBeGreate…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  verifier/touch-degrade.test.ts > 触控 > t4 不禁用缩放且底栏不遮内容
+AssertionError: 页脚底边 -4078.66796875 被底栏（顶边 -4096.66796875）遮住: expected -4078.66796875 to be less than or equal to -4095.66796875
+ ❯ verifier/touch-degrade.test.ts:130:76
+    128|     });
+    129|     await page.context().close();
+    130|     expect(m.footerBottom, `页脚底边 ${m.footerBottom} 被底栏（顶边 ${…
+       |                                                                            ^
+    131|   });
+    132| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  8 failed | 24 passed (32)
+   Start at  19:14:04
+   Duration  18.40s (transform 91ms, setup 0ms, collect 291ms, tests 13.60s, environment 1ms, prepare 337ms)
+

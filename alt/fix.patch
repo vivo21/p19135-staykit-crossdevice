@@ -1,0 +1,2048 @@
+diff --git a/staykit/app/api/bookings/[id]/route.ts b/staykit/app/api/bookings/[id]/route.ts
+index 3bf2210..177c75d 100644
+--- a/staykit/app/api/bookings/[id]/route.ts
++++ b/staykit/app/api/bookings/[id]/route.ts
+@@ -1,5 +1,5 @@
+ import { NextResponse } from "next/server";
+-import { getBooking } from "@/lib/bookings";
++import { loadBooking } from "@/lib/queries";
+ 
+ export const dynamic = "force-dynamic";
+ 
+@@ -9,7 +9,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }>
+   if (!Number.isInteger(bookingId) || bookingId <= 0) {
+     return NextResponse.json({ error: "not_found" }, { status: 404 });
+   }
+-  const booking = await getBooking(bookingId);
++  const booking = await loadBooking(bookingId);
+   if (!booking) return NextResponse.json({ error: "not_found" }, { status: 404 });
+   return NextResponse.json(booking);
+ }
+diff --git a/staykit/app/api/listings/[id]/route.ts b/staykit/app/api/listings/[id]/route.ts
+index a7a8081..bcca93f 100644
+--- a/staykit/app/api/listings/[id]/route.ts
++++ b/staykit/app/api/listings/[id]/route.ts
+@@ -1,7 +1,8 @@
+ import { createHash } from "node:crypto";
+ import { NextResponse } from "next/server";
+ import { readHints } from "@/lib/device";
+-import { buildListingPayload } from "@/lib/listings";
++import { shapeListingPayload } from "@/lib/payload";
++import { loadListingSource } from "@/lib/queries";
+ 
+ export const dynamic = "force-dynamic";
+ 
+@@ -11,11 +12,13 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
+   if (!Number.isInteger(listingId) || listingId <= 0) {
+     return NextResponse.json({ error: "not_found" }, { status: 404 });
+   }
+-  const hints = readHints(req.headers);
+-  const payload = await buildListingPayload(listingId, hints);
+-  if (!payload) return NextResponse.json({ error: "not_found" }, { status: 404 });
++  const src = await loadListingSource(listingId);
++  if (!src) return NextResponse.json({ error: "not_found" }, { status: 404 });
+ 
++  const hints = readHints(req.headers);
++  const payload = shapeListingPayload(src, hints);
+   const body = JSON.stringify(payload);
++  // 缓存键带上设备提示维度：同一 URL 在移动/桌面下 ETag 不同，中间缓存不会串。
+   const etag = `"${createHash("sha1").update(body).digest("hex")}"`;
+   return new NextResponse(body, {
+     status: 200,
+diff --git a/staykit/app/bookings/[id]/BookingClient.tsx b/staykit/app/bookings/[id]/BookingClient.tsx
+deleted file mode 100644
+index 1f83d1b..0000000
+--- a/staykit/app/bookings/[id]/BookingClient.tsx
++++ /dev/null
+@@ -1,95 +0,0 @@
+-"use client";
+-
+-import { useEffect, useState } from "react";
+-import { formatCny } from "@/lib/format";
+-
+-interface Booking {
+-  id: number;
+-  code: string;
+-  listing_id: number;
+-  listing_name: string;
+-  city: string;
+-  check_in: string;
+-  check_out: string;
+-  nights: number;
+-  guests: number;
+-  total_cents: number;
+-  status: string;
+-  created_at: string;
+-}
+-
+-export default function BookingClient({ id }: { id: number }) {
+-  const [booking, setBooking] = useState<Booking | null>(null);
+-  const [missing, setMissing] = useState(false);
+-
+-  useEffect(() => {
+-    let alive = true;
+-    fetch(`/api/bookings/${id}`)
+-      .then(async (res) => {
+-        if (!alive) return;
+-        if (res.status === 404) {
+-          setMissing(true);
+-          return;
+-        }
+-        const data = (await res.json()) as Booking;
+-        if (alive) setBooking(data);
+-      })
+-      .catch(() => {
+-        /* 保持加载态 */
+-      });
+-    return () => {
+-      alive = false;
+-    };
+-  }, [id]);
+-
+-  return (
+-    <div className="page">
+-      <header className="topbar">
+-        <a className="brand" href="/">
+-          StayKit
+-        </a>
+-        <nav className="nav" aria-label="主导航">
+-          <a href="/">全部民宿</a>
+-        </nav>
+-      </header>
+-      <main className="booking-page">
+-        {missing ? (
+-          <h1 data-testid="booking-missing">订单不存在</h1>
+-        ) : !booking ? (
+-          <p data-testid="loading">加载中…</p>
+-        ) : (
+-          <>
+-            <h1 data-testid="booking-title">预订已提交</h1>
+-            <dl className="kv" data-testid="booking-detail">
+-              <dt>订单号</dt>
+-              <dd data-testid="booking-code">{booking.code}</dd>
+-              <dt>房源</dt>
+-              <dd data-testid="booking-listing">{booking.listing_name}</dd>
+-              <dt>城市</dt>
+-              <dd>{booking.city}</dd>
+-              <dt>入住</dt>
+-              <dd data-testid="booking-checkin">{booking.check_in}</dd>
+-              <dt>退房</dt>
+-              <dd data-testid="booking-checkout">{booking.check_out}</dd>
+-              <dt>晚数</dt>
+-              <dd data-testid="booking-nights">{booking.nights} 晚</dd>
+-              <dt>人数</dt>
+-              <dd data-testid="booking-guests">{booking.guests} 位</dd>
+-              <dt>总价</dt>
+-              <dd data-testid="booking-total">{formatCny(booking.total_cents)}</dd>
+-              <dt>状态</dt>
+-              <dd data-testid="booking-status">{booking.status === "confirmed" ? "待确认" : booking.status}</dd>
+-            </dl>
+-          </>
+-        )}
+-      </main>
+-      <footer className="footer" data-testid="footer">
+-        <span>StayKit 民宿预订</span>
+-        <span>全合成演示数据</span>
+-        <span>客服热线 400-000-0000</span>
+-        <span>服务时间 9:00–21:00</span>
+-        <span>© 2026 StayKit</span>
+-      </footer>
+-    </div>
+-  );
+-}
+diff --git a/staykit/app/bookings/[id]/page.tsx b/staykit/app/bookings/[id]/page.tsx
+index 9e28a57..82c3b8f 100644
+--- a/staykit/app/bookings/[id]/page.tsx
++++ b/staykit/app/bookings/[id]/page.tsx
+@@ -1,8 +1,48 @@
+-import BookingClient from "./BookingClient";
++import { notFound } from "next/navigation";
++import SiteFooter from "@/components/SiteFooter";
++import SiteHeader from "@/components/SiteHeader";
++import { formatCny } from "@/lib/format";
++import { loadBooking } from "@/lib/queries";
+ 
+ export const dynamic = "force-dynamic";
+ 
++// 确认页服务端直出：不执行 JS 直接取 HTML 也能看到订单号与总价。
+ export default async function BookingPage({ params }: { params: Promise<{ id: string }> }) {
+   const { id } = await params;
+-  return <BookingClient id={Number(id)} />;
++  const bookingId = Number(id);
++  if (!Number.isInteger(bookingId) || bookingId <= 0) notFound();
++  const booking = await loadBooking(bookingId);
++  if (!booking) notFound();
++
++  return (
++    <div className="page">
++      <SiteHeader />
++      <main className="booking-page">
++        <h1 data-testid="booking-title">预订已提交</h1>
++        <dl className="kv" data-testid="booking-detail">
++          <dt>订单号</dt>
++          <dd data-testid="booking-code">{booking.code}</dd>
++          <dt>房源</dt>
++          <dd data-testid="booking-listing">{booking.listing_name}</dd>
++          <dt>城市</dt>
++          <dd>{booking.city}</dd>
++          <dt>入住</dt>
++          <dd data-testid="booking-checkin">{booking.check_in}</dd>
++          <dt>退房</dt>
++          <dd data-testid="booking-checkout">{booking.check_out}</dd>
++          <dt>晚数</dt>
++          <dd data-testid="booking-nights">{booking.nights} 晚</dd>
++          <dt>人数</dt>
++          <dd data-testid="booking-guests">{booking.guests} 位</dd>
++          <dt>总价</dt>
++          <dd data-testid="booking-total">{formatCny(booking.total_cents)}</dd>
++          <dt>状态</dt>
++          <dd data-testid="booking-status">
++            {booking.status === "confirmed" ? "待确认" : booking.status}
++          </dd>
++        </dl>
++      </main>
++      <SiteFooter />
++    </div>
++  );
+ }
+diff --git a/staykit/app/globals.css b/staykit/app/globals.css
+index 2b7d3a5..1f875ad 100644
+--- a/staykit/app/globals.css
++++ b/staykit/app/globals.css
+@@ -20,7 +20,8 @@ a {
+ }
+ 
+ .page {
+-  width: 1280px;
++  width: 100%;
++  max-width: 1280px;
+   margin: 0 auto;
+   background: #fff;
+   min-height: 100vh;
+@@ -29,43 +30,43 @@ a {
+ .topbar {
+   display: flex;
+   align-items: center;
++  flex-wrap: wrap;
+   gap: 12px;
+-  padding: 12px 24px;
++  padding: 8px 16px;
+   border-bottom: 1px solid #e5e7eb;
+ }
+ 
+-.brand {
++.brand,
++.nav a {
+   display: inline-flex;
+   align-items: center;
+-  height: 28px;
+-  padding: 0 8px;
++  justify-content: center;
++  min-height: 44px;
++  min-width: 44px;
++  padding: 0 12px;
++  font-size: 14px;
++  text-decoration: none;
++  color: #374151;
++  border-radius: 8px;
++}
++
++.brand {
+   font-weight: 700;
+   font-size: 18px;
+-  text-decoration: none;
++  color: #111827;
+ }
+ 
+ .nav {
+   display: flex;
++  flex-wrap: wrap;
+   gap: 12px;
+-  margin-left: 12px;
+-}
+-
+-.nav a {
+-  display: inline-flex;
+-  align-items: center;
+-  height: 28px;
+-  padding: 0 8px;
+-  font-size: 14px;
+-  text-decoration: none;
+-  color: #374151;
+-  border-radius: 6px;
+ }
+ 
+ .layout {
+   display: grid;
+-  grid-template-columns: 880px 360px;
++  grid-template-columns: minmax(0, 1fr) 360px;
+   gap: 24px;
+-  padding: 24px;
++  padding: 16px;
+   align-items: start;
+ }
+ 
+@@ -77,20 +78,23 @@ a {
+   margin: 0 0 8px;
+   font-size: 22px;
+   line-height: 30px;
+-  white-space: nowrap;
++  display: -webkit-box;
++  -webkit-line-clamp: 2;
++  -webkit-box-orient: vertical;
+   overflow: hidden;
+-  text-overflow: ellipsis;
++  overflow-wrap: anywhere;
+ }
+ 
+ .meta {
+   color: #6b7280;
+   font-size: 14px;
+   margin-bottom: 12px;
++  overflow-wrap: anywhere;
+ }
+ 
+ .gallery {
+   display: grid;
+-  grid-template-columns: 1fr 1fr;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: 8px;
+   margin-bottom: 16px;
+ }
+@@ -119,6 +123,7 @@ a {
+   border-radius: 10px;
+   padding: 16px;
+   margin-bottom: 16px;
++  min-width: 0;
+ }
+ 
+ .card h2 {
+@@ -132,6 +137,7 @@ a {
+   line-height: 1.8;
+   white-space: pre-line;
+   color: #374151;
++  overflow-wrap: anywhere;
+ }
+ 
+ .amenity-list {
+@@ -147,7 +153,7 @@ a {
+ 
+ .cal-grid {
+   display: grid;
+-  grid-template-columns: repeat(6, 1fr);
++  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+   gap: 8px;
+   list-style: none;
+   margin: 0;
+@@ -162,6 +168,7 @@ a {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
++  min-width: 0;
+ }
+ 
+ .cal-grid li[data-available="0"] {
+@@ -171,7 +178,7 @@ a {
+ 
+ .reviews-grid {
+   display: grid;
+-  grid-template-columns: repeat(4, 1fr);
++  grid-template-columns: minmax(0, 1fr);
+   gap: 12px;
+ }
+ 
+@@ -180,6 +187,7 @@ a {
+   border-radius: 8px;
+   padding: 12px;
+   font-size: 13px;
++  min-width: 0;
+ }
+ 
+ .review-head {
+@@ -193,6 +201,7 @@ a {
+   margin: 0 0 8px;
+   color: #374151;
+   line-height: 1.6;
++  overflow-wrap: anywhere;
+ }
+ 
+ .review-date {
+@@ -214,26 +223,26 @@ a {
+   display: flex;
+   gap: 12px;
+   overflow-x: auto;
+-  max-width: 100vw;
++  max-width: 100%;
+   padding-bottom: 4px;
+ }
+ 
+ .date-btn {
+   flex: 0 0 auto;
+-  width: 56px;
+-  height: 28px;
++  width: 64px;
++  min-height: 56px;
+   border: 1px solid #d1d5db;
+   background: #fff;
+-  border-radius: 6px;
+-  font-size: 11px;
+-  line-height: 1;
++  border-radius: 8px;
++  font-size: 12px;
++  line-height: 1.2;
+   display: inline-flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: 2px;
+   cursor: pointer;
+-  padding: 0;
++  padding: 4px 0;
+ }
+ 
+ .date-btn[aria-pressed="true"] {
+@@ -256,13 +265,17 @@ a {
+   font-size: 14px;
+ }
+ 
++.guest-label {
++  margin-right: auto;
++}
++
+ .stepper-btn {
+-  width: 28px;
+-  height: 28px;
++  width: 44px;
++  height: 44px;
+   border: 1px solid #d1d5db;
+   background: #fff;
+-  border-radius: 6px;
+-  font-size: 14px;
++  border-radius: 8px;
++  font-size: 18px;
+   line-height: 1;
+   cursor: pointer;
+   padding: 0;
+@@ -272,6 +285,7 @@ a {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
++  flex-wrap: wrap;
+   gap: 12px;
+   border-top: 1px solid #e5e7eb;
+   padding: 12px 0 0;
+@@ -285,6 +299,8 @@ a {
+   font-size: 13px;
+   color: #374151;
+   align-items: center;
++  flex: 1 1 auto;
++  min-width: 0;
+ }
+ 
+ .bar-total {
+@@ -293,13 +309,14 @@ a {
+ }
+ 
+ .reserve-btn {
+-  height: 28px;
+-  padding: 0 12px;
++  min-height: 44px;
++  min-width: 96px;
++  padding: 0 16px;
+   border: 0;
+-  border-radius: 6px;
++  border-radius: 8px;
+   background: #2563eb;
+   color: #fff;
+-  font-size: 13px;
++  font-size: 14px;
+   cursor: pointer;
+ }
+ 
+@@ -317,15 +334,19 @@ a {
+ .footer {
+   display: flex;
+   flex-wrap: wrap;
+-  gap: 12px;
+-  padding: 16px 24px;
++  gap: 8px 16px;
++  padding: 16px;
+   border-top: 1px solid #e5e7eb;
+   color: #6b7280;
+   font-size: 13px;
+ }
+ 
++.footer span {
++  overflow-wrap: anywhere;
++}
++
+ .home {
+-  padding: 24px;
++  padding: 16px;
+ }
+ 
+ .home h1 {
+@@ -335,7 +356,7 @@ a {
+ 
+ .home-grid {
+   display: grid;
+-  grid-template-columns: repeat(4, 1fr);
++  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+   gap: 12px;
+ }
+ 
+@@ -346,6 +367,7 @@ a {
+   border-radius: 10px;
+   padding: 12px;
+   color: inherit;
++  min-height: 44px;
+ }
+ 
+ .home-card strong {
+@@ -360,12 +382,20 @@ a {
+ }
+ 
+ .notfound {
+-  padding: 48px 24px;
++  padding: 48px 16px;
+   text-align: center;
+ }
+ 
++.text-link {
++  display: inline-flex;
++  align-items: center;
++  min-height: 44px;
++  padding: 0 12px;
++  color: #2563eb;
++}
++
+ .booking-page {
+-  padding: 24px;
++  padding: 16px;
+   max-width: 640px;
+ }
+ 
+@@ -390,9 +420,32 @@ a {
+   margin: 0;
+ }
+ 
++@media (max-width: 900px) {
++  .layout {
++    grid-template-columns: minmax(0, 1fr);
++  }
++}
++
++/* 评论卡片列数按视口断点切换（alt 实现：媒体查询，不依赖容器查询） */
++@media (min-width: 641px) {
++  .reviews-grid {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++}
++
++@media (min-width: 1200px) {
++  .reviews-grid {
++    grid-template-columns: repeat(3, minmax(0, 1fr));
++  }
++}
++
+ @media (max-width: 640px) {
+   body {
+-    padding-bottom: 76px;
++    padding-bottom: 96px;
++  }
++
++  .gallery {
++    grid-template-columns: minmax(0, 1fr);
+   }
+ 
+   .booking-bar {
+@@ -400,11 +453,17 @@ a {
+     left: 0;
+     right: 0;
+     bottom: 0;
+-    height: 64px;
+-    padding: 0 16px;
++    min-height: 64px;
++    padding: 8px 16px;
+     margin: 0;
+     background: #fff;
+     border-top: 1px solid #e5e7eb;
+     z-index: 20;
++    flex-wrap: nowrap;
++  }
++
++  .bar-dates {
++    font-size: 12px;
++    gap: 4px;
+   }
+ }
+diff --git a/staykit/app/img/[id]/[name]/[width]/route.ts b/staykit/app/img/[id]/[name]/[width]/route.ts
+index c3b333b..d0888f5 100644
+--- a/staykit/app/img/[id]/[name]/[width]/route.ts
++++ b/staykit/app/img/[id]/[name]/[width]/route.ts
+@@ -1,42 +1,10 @@
+-import fs from "node:fs/promises";
+-import path from "node:path";
+ import { NextResponse } from "next/server";
+-import { wantsAvif, wantsWebp } from "@/lib/device";
++import { IMAGE_NAMES, readOriginal, readVariant } from "@/lib/media";
+ 
+ export const dynamic = "force-dynamic";
+ 
+-// 图片变体：三档宽度（320/640/1280）× 三种格式（avif/webp/jpg），由 scripts/build-images.mjs 预生成。
+-// 不在三档内的宽度或缺失的变体一律回退原图，保证任何情况下都有图可出。
+-const ALLOWED_WIDTHS = new Set([320, 640, 1280]);
+-const IMAGE_NAMES = new Set(["hero", "gallery-1", "gallery-2", "gallery-3", "gallery-4"]);
+-
+-function mediaRoot(): string {
+-  return path.join(process.cwd(), "public", "media");
+-}
+-
+-function pickFormat(accept: string): { ext: string; type: string } {
+-  if (wantsAvif(accept)) return { ext: "avif", type: "image/avif" };
+-  if (wantsWebp(accept)) return { ext: "webp", type: "image/webp" };
+-  return { ext: "jpg", type: "image/jpeg" };
+-}
+-
+-async function fileResponse(file: string, type: string): Promise<NextResponse | null> {
+-  try {
+-    const buf = await fs.readFile(file);
+-    return new NextResponse(new Uint8Array(buf), {
+-      status: 200,
+-      headers: {
+-        "content-type": type,
+-        "content-length": String(buf.length),
+-        "cache-control": "public, max-age=3600",
+-        vary: "Accept",
+-      },
+-    });
+-  } catch {
+-    return null;
+-  }
+-}
+-
++// 图片变体：三档宽度（320/640/1280）× 三种格式（avif/webp/jpg）。alt 实现按需生成并缓存，
++// 不在三档内的宽度或找不到原图时回退原图，保证任何情况下都有图可出。
+ export async function GET(
+   req: Request,
+   ctx: { params: Promise<{ id: string; name: string; width: string }> },
+@@ -44,18 +12,39 @@ export async function GET(
+   const { id, name, width } = await ctx.params;
+   const listingId = Number(id);
+   const w = Number(width);
+-  if (!Number.isInteger(listingId) || listingId < 1 || !IMAGE_NAMES.has(name)) {
++  if (
++    !Number.isInteger(listingId) ||
++    listingId < 1 ||
++    !(IMAGE_NAMES as readonly string[]).includes(name)
++  ) {
+     return new NextResponse("not found", { status: 404 });
+   }
+-  const root = mediaRoot();
+-  if (ALLOWED_WIDTHS.has(w)) {
+-    const fmt = pickFormat(req.headers.get("accept") || "");
+-    const variant = path.join(root, "variants", String(listingId), `${name}-${w}.${fmt.ext}`);
+-    const hit = await fileResponse(variant, fmt.type);
+-    if (hit) return hit;
++
++  const accept = req.headers.get("accept") || "";
++  const variant = await readVariant(listingId, name, w, accept);
++  if (variant) {
++    return new NextResponse(new Uint8Array(variant.buf), {
++      status: 200,
++      headers: {
++        "content-type": variant.type,
++        "content-length": String(variant.buf.length),
++        "cache-control": "public, max-age=3600",
++        vary: "Accept",
++      },
++    });
++  }
++
++  const original = await readOriginal(listingId, name);
++  if (original) {
++    return new NextResponse(new Uint8Array(original), {
++      status: 200,
++      headers: {
++        "content-type": "image/jpeg",
++        "content-length": String(original.length),
++        "cache-control": "public, max-age=3600",
++        vary: "Accept",
++      },
++    });
+   }
+-  const original = path.join(root, "originals", String(listingId), `${name}.jpg`);
+-  const fallback = await fileResponse(original, "image/jpeg");
+-  if (fallback) return fallback;
+   return new NextResponse("not found", { status: 404 });
+ }
+diff --git a/staykit/app/listings/[id]/DetailClient.tsx b/staykit/app/listings/[id]/DetailClient.tsx
+deleted file mode 100644
+index a0d705d..0000000
+--- a/staykit/app/listings/[id]/DetailClient.tsx
++++ /dev/null
+@@ -1,175 +0,0 @@
+-"use client";
+-
+-import { useEffect, useState } from "react";
+-import { useSearchParams } from "next/navigation";
+-import BookingBar from "@/components/BookingBar";
+-import Gallery from "@/components/Gallery";
+-import PriceCalendar from "@/components/PriceCalendar";
+-import ReviewsGrid from "@/components/ReviewsGrid";
+-import { formatCny } from "@/lib/format";
+-import type { NightPrice } from "@/lib/pricing";
+-
+-interface Payload {
+-  id: number;
+-  name: string;
+-  city: string;
+-  summary: string;
+-  cover: string;
+-  rating: number;
+-  price_from_cents: number;
+-  available: { from: string | null; to: string | null; nights: number };
+-  amenities_summary: string[];
+-  cleaning_fee_cents: number;
+-  max_guests: number;
+-  long_description?: string;
+-  amenities?: { code: string; name: string }[];
+-  price_curve?: NightPrice[];
+-  reviews?: { id: number; author: string; rating: number; body: string; created_at: string }[];
+-}
+-
+-function TopBar() {
+-  return (
+-    <header className="topbar">
+-      <a className="brand" href="/">
+-        StayKit
+-      </a>
+-      <nav className="nav" aria-label="主导航">
+-        <a href="/">全部民宿</a>
+-        <a href="#reviews">住客点评</a>
+-      </nav>
+-    </header>
+-  );
+-}
+-
+-function Footer() {
+-  return (
+-    <footer className="footer" data-testid="footer">
+-      <span>StayKit 民宿预订</span>
+-      <span>全合成演示数据</span>
+-      <span>客服热线 400-000-0000</span>
+-      <span>服务时间 9:00–21:00</span>
+-      <span>© 2026 StayKit</span>
+-    </footer>
+-  );
+-}
+-
+-export default function DetailClient({ id, saveData }: { id: number; saveData: boolean }) {
+-  const sp = useSearchParams();
+-  const [payload, setPayload] = useState<Payload | null>(null);
+-  const [missing, setMissing] = useState(false);
+-
+-  const checkIn = sp.get("check_in") ?? "";
+-  const checkOut = sp.get("check_out") ?? "";
+-  const guestsParam = Number(sp.get("guests") ?? "2");
+-  const initialGuests = Number.isInteger(guestsParam) && guestsParam >= 1 ? guestsParam : 2;
+-
+-  useEffect(() => {
+-    let alive = true;
+-    fetch(`/api/listings/${id}`)
+-      .then(async (res) => {
+-        if (!alive) return;
+-        if (res.status === 404) {
+-          setMissing(true);
+-          return;
+-        }
+-        const data = (await res.json()) as Payload;
+-        if (alive) setPayload(data);
+-      })
+-      .catch(() => {
+-        /* 网络失败时保持加载态，由用户刷新重试 */
+-      });
+-    return () => {
+-      alive = false;
+-    };
+-  }, [id]);
+-
+-  if (missing) {
+-    return (
+-      <div className="page">
+-        <TopBar />
+-        <main className="layout">
+-          <div className="content">
+-            <h1 className="title" data-testid="listing-title">
+-              房源不存在
+-            </h1>
+-            <p className="meta">未找到该房源，可能已下架。</p>
+-          </div>
+-        </main>
+-        <Footer />
+-      </div>
+-    );
+-  }
+-
+-  if (!payload) {
+-    return (
+-      <div className="page">
+-        <TopBar />
+-        <main className="layout">
+-          <div className="content">
+-            <p data-testid="loading">加载中…</p>
+-          </div>
+-        </main>
+-        <Footer />
+-      </div>
+-    );
+-  }
+-
+-  return (
+-    <div className="page">
+-      <TopBar />
+-      <main className="layout">
+-        <div className="content">
+-          <h1 className="title" data-testid="listing-title">
+-            {payload.name}
+-          </h1>
+-          <div className="meta" data-testid="listing-meta">
+-            {payload.city} · 评分 {payload.rating.toFixed(1)} · {payload.available.from} 至{" "}
+-            {payload.available.to} 可订（{payload.available.nights} 晚）· {formatCny(payload.price_from_cents)} 起
+-          </div>
+-          <Gallery listingId={payload.id} name={payload.name} saveData={saveData} heroMode="original" />
+-          {!saveData ? (
+-            <video
+-              className="hero-video"
+-              data-testid="hero-video"
+-              autoPlay
+-              muted
+-              loop
+-              playsInline
+-              poster={`/img/${payload.id}/hero/1280`}
+-              width={1280}
+-              height={720}
+-            >
+-              <source src="/tour.mp4" type="video/mp4" />
+-            </video>
+-          ) : null}
+-          <section className="card" data-testid="description">
+-            <h2>房源介绍</h2>
+-            <p className="desc">{payload.long_description ?? payload.summary}</p>
+-          </section>
+-          <section className="card" data-testid="amenities">
+-            <h2>设施服务</h2>
+-            <ul className="amenity-list">
+-              {(payload.amenities ?? []).map((a) => (
+-                <li key={a.code}>{a.name}</li>
+-              ))}
+-            </ul>
+-          </section>
+-          {payload.price_curve ? <PriceCalendar curve={payload.price_curve} /> : null}
+-          <ReviewsGrid reviews={payload.reviews ?? []} />
+-        </div>
+-        <aside className="aside">
+-          <BookingBar
+-            listingId={payload.id}
+-            curve={payload.price_curve ?? []}
+-            cleaningFeeCents={payload.cleaning_fee_cents}
+-            maxGuests={payload.max_guests}
+-            initialCheckIn={checkIn}
+-            initialCheckOut={checkOut}
+-            initialGuests={initialGuests}
+-          />
+-        </aside>
+-      </main>
+-      <Footer />
+-    </div>
+-  );
+-}
+diff --git a/staykit/app/listings/[id]/not-found.tsx b/staykit/app/listings/[id]/not-found.tsx
+new file mode 100644
+index 0000000..4eff9e4
+--- /dev/null
++++ b/staykit/app/listings/[id]/not-found.tsx
+@@ -0,0 +1,20 @@
++import SiteFooter from "@/components/SiteFooter";
++import SiteHeader from "@/components/SiteHeader";
++
++export default function ListingNotFound() {
++  return (
++    <div className="page">
++      <SiteHeader />
++      <main className="notfound" data-testid="not-found">
++        <h1>未找到该房源</h1>
++        <p>房源不存在或已下架，请返回列表重新选择。</p>
++        <p>
++          <a className="text-link" href="/">
++            返回全部民宿
++          </a>
++        </p>
++      </main>
++      <SiteFooter />
++    </div>
++  );
++}
+diff --git a/staykit/app/listings/[id]/page.tsx b/staykit/app/listings/[id]/page.tsx
+index 0ca555a..3b37778 100644
+--- a/staykit/app/listings/[id]/page.tsx
++++ b/staykit/app/listings/[id]/page.tsx
+@@ -1,16 +1,85 @@
+-import { Suspense } from "react";
+-import { headers } from "next/headers";
+-import DetailClient from "./DetailClient";
++import { notFound } from "next/navigation";
++import BookingPanel from "@/components/BookingPanel";
++import Gallery from "@/components/Gallery";
++import PriceCalendar from "@/components/PriceCalendar";
++import ReviewsGrid from "@/components/ReviewsGrid";
++import SiteFooter from "@/components/SiteFooter";
++import SiteHeader from "@/components/SiteHeader";
++import VideoHero from "@/components/VideoHero";
++import { formatCny } from "@/lib/format";
++import { deviceHints } from "@/lib/headers";
++import { shapeListingPayload } from "@/lib/payload";
++import { loadListingSource } from "@/lib/queries";
+ 
+ export const dynamic = "force-dynamic";
+ 
+-export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
++// 详情页整页服务端渲染：首屏 HTML 直接含标题、价格与可订日期；客户端只水合预订面板。
++export default async function ListingPage({
++  params,
++  searchParams,
++}: {
++  params: Promise<{ id: string }>;
++  searchParams: Promise<Record<string, string | string[] | undefined>>;
++}) {
+   const { id } = await params;
+-  const h = await headers();
+-  const saveData = (h.get("save-data") || "").toLowerCase() === "on";
++  const listingId = Number(id);
++  if (!Number.isInteger(listingId) || listingId <= 0) notFound();
++  const src = await loadListingSource(listingId);
++  if (!src) notFound();
++
++  const hints = await deviceHints();
++  const payload = shapeListingPayload(src, hints);
++  const sp = await searchParams;
++  const checkIn = typeof sp.check_in === "string" ? sp.check_in : "";
++  const checkOut = typeof sp.check_out === "string" ? sp.check_out : "";
++  const guestsRaw = Number(typeof sp.guests === "string" ? sp.guests : "2");
++  const initialGuests = Number.isInteger(guestsRaw) && guestsRaw >= 1 ? guestsRaw : 2;
++
++  const amenityItems = payload.amenities ?? payload.amenities_summary.map((name) => ({ code: name, name }));
++
+   return (
+-    <Suspense fallback={null}>
+-      <DetailClient id={Number(id)} saveData={saveData} />
+-    </Suspense>
++    <div className="page">
++      <SiteHeader />
++      <main className="layout">
++        <div className="content">
++          <h1 className="title" data-testid="listing-title">
++            {payload.name}
++          </h1>
++          <div className="meta" data-testid="listing-meta">
++            {payload.city} · 评分 {payload.rating.toFixed(1)} · {payload.available.from} 至{" "}
++            {payload.available.to} 可订（{payload.available.nights} 晚）·{" "}
++            {formatCny(payload.price_from_cents)} 起
++          </div>
++          <Gallery listingId={payload.id} name={payload.name} saveData={hints.saveData} />
++          {!hints.saveData ? <VideoHero poster={`/img/${payload.id}/hero/1280`} /> : null}
++          <section className="card" data-testid="description">
++            <h2>房源介绍</h2>
++            <p className="desc">{payload.long_description ?? payload.summary}</p>
++          </section>
++          <section className="card" data-testid="amenities">
++            <h2>{payload.amenities ? "设施服务" : "主要设施"}</h2>
++            <ul className="amenity-list">
++              {amenityItems.map((a) => (
++                <li key={a.code}>{a.name}</li>
++              ))}
++            </ul>
++          </section>
++          {!hints.saveData ? <PriceCalendar curve={src.curve} /> : null}
++          <ReviewsGrid reviews={src.reviews} />
++        </div>
++        <aside className="aside">
++          <BookingPanel
++            listingId={payload.id}
++            curve={src.curve}
++            cleaningFeeCents={payload.cleaning_fee_cents}
++            maxGuests={payload.max_guests}
++            initialCheckIn={checkIn}
++            initialCheckOut={checkOut}
++            initialGuests={initialGuests}
++          />
++        </aside>
++      </main>
++      <SiteFooter />
++    </div>
+   );
+ }
+diff --git a/staykit/app/not-found.tsx b/staykit/app/not-found.tsx
+index 1d3befc..682b7be 100644
+--- a/staykit/app/not-found.tsx
++++ b/staykit/app/not-found.tsx
+@@ -1,13 +1,20 @@
++import SiteFooter from "@/components/SiteFooter";
++import SiteHeader from "@/components/SiteHeader";
++
+ export default function NotFound() {
+   return (
+     <div className="page">
++      <SiteHeader />
+       <main className="notfound" data-testid="not-found">
+         <h1>页面未找到</h1>
+         <p>你访问的页面不存在或已下架。</p>
+         <p>
+-          <a href="/">返回全部民宿</a>
++          <a className="text-link" href="/">
++            返回全部民宿
++          </a>
+         </p>
+       </main>
++      <SiteFooter />
+     </div>
+   );
+ }
+diff --git a/staykit/app/page.tsx b/staykit/app/page.tsx
+index a22eb8a..94b6951 100644
+--- a/staykit/app/page.tsx
++++ b/staykit/app/page.tsx
+@@ -1,5 +1,7 @@
+-import { listListingCards } from "@/lib/listings";
++import SiteFooter from "@/components/SiteFooter";
++import SiteHeader from "@/components/SiteHeader";
+ import { formatCny } from "@/lib/format";
++import { listListingCards } from "@/lib/listings";
+ 
+ export const dynamic = "force-dynamic";
+ 
+@@ -7,14 +9,7 @@ export default async function HomePage() {
+   const cards = await listListingCards();
+   return (
+     <div className="page">
+-      <header className="topbar">
+-        <a className="brand" href="/">
+-          StayKit
+-        </a>
+-        <nav className="nav" aria-label="主导航">
+-          <a href="/">全部民宿</a>
+-        </nav>
+-      </header>
++      <SiteHeader />
+       <main className="home">
+         <h1>精选民宿</h1>
+         <div className="home-grid">
+@@ -28,13 +23,7 @@ export default async function HomePage() {
+           ))}
+         </div>
+       </main>
+-      <footer className="footer" data-testid="footer">
+-        <span>StayKit 民宿预订</span>
+-        <span>全合成演示数据</span>
+-        <span>客服热线 400-000-0000</span>
+-        <span>服务时间 9:00–21:00</span>
+-        <span>© 2026 StayKit</span>
+-      </footer>
++      <SiteFooter />
+     </div>
+   );
+ }
+diff --git a/staykit/components/BookingBar.tsx b/staykit/components/BookingBar.tsx
+deleted file mode 100644
+index 9d9516c..0000000
+--- a/staykit/components/BookingBar.tsx
++++ /dev/null
+@@ -1,141 +0,0 @@
+-"use client";
+-
+-import { useMemo, useState } from "react";
+-import { useRouter } from "next/navigation";
+-import { formatCny, nightsBetween } from "@/lib/format";
+-import { totalForRange, type NightPrice } from "@/lib/pricing";
+-
+-export default function BookingBar({
+-  listingId,
+-  curve,
+-  cleaningFeeCents,
+-  maxGuests,
+-  initialCheckIn,
+-  initialCheckOut,
+-  initialGuests,
+-}: {
+-  listingId: number;
+-  curve: NightPrice[];
+-  cleaningFeeCents: number;
+-  maxGuests: number;
+-  initialCheckIn: string;
+-  initialCheckOut: string;
+-  initialGuests: number;
+-}) {
+-  const router = useRouter();
+-  const dates = useMemo(() => curve.slice(0, 14), [curve]);
+-  const [checkIn, setCheckIn] = useState(initialCheckIn);
+-  const [checkOut, setCheckOut] = useState(initialCheckOut);
+-  const [guests, setGuests] = useState(Math.min(Math.max(initialGuests, 1), maxGuests));
+-  const [busy, setBusy] = useState(false);
+-  const [error, setError] = useState("");
+-
+-  const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : NaN;
+-  const total = checkIn && checkOut ? totalForRange(curve, checkIn, checkOut, cleaningFeeCents) : null;
+-  const canReserve = Boolean(checkIn && checkOut) && !busy;
+-
+-  function pickDate(d: string) {
+-    if (!checkIn || (checkIn && checkOut) || d <= checkIn) {
+-      setCheckIn(d);
+-      setCheckOut("");
+-      return;
+-    }
+-    setCheckOut(d);
+-  }
+-
+-  async function reserve() {
+-    setBusy(true);
+-    setError("");
+-    try {
+-      const res = await fetch("/api/bookings", {
+-        method: "POST",
+-        headers: { "content-type": "application/json" },
+-        body: JSON.stringify({
+-          listing_id: listingId,
+-          check_in: checkIn,
+-          check_out: checkOut,
+-          guests,
+-        }),
+-      });
+-      const data = await res.json().catch(() => ({}));
+-      if (!res.ok) {
+-        setError(data?.error === "not_found" ? "房源不存在" : "预订失败，请稍后再试");
+-        setBusy(false);
+-        return;
+-      }
+-      router.push(`/bookings/${data.id}`);
+-    } catch {
+-      setError("网络异常，请稍后再试");
+-      setBusy(false);
+-    }
+-  }
+-
+-  return (
+-    <div className="panel" data-testid="booking-panel">
+-      <div className="date-strip" data-testid="date-strip">
+-        {dates.map((d) => (
+-          <button
+-            key={d.date}
+-            type="button"
+-            className="date-btn"
+-            data-testid={`date-${d.date}`}
+-            disabled={!d.available}
+-            aria-pressed={d.date === checkIn || d.date === checkOut}
+-            onClick={() => pickDate(d.date)}
+-          >
+-            <span className="date-day">{d.date.slice(5)}</span>
+-            <span className="date-price">{d.available ? formatCny(d.price_cents) : "满"}</span>
+-          </button>
+-        ))}
+-      </div>
+-      <div className="guest-row">
+-        <span>入住人数</span>
+-        <button
+-          type="button"
+-          className="stepper-btn"
+-          data-testid="guest-minus"
+-          aria-label="减少人数"
+-          onClick={() => setGuests((g) => Math.max(1, g - 1))}
+-        >
+-          −
+-        </button>
+-        <span data-testid="guest-count">{guests}</span>
+-        <button
+-          type="button"
+-          className="stepper-btn"
+-          data-testid="guest-plus"
+-          aria-label="增加人数"
+-          onClick={() => setGuests((g) => Math.min(maxGuests, g + 1))}
+-        >
+-          ＋
+-        </button>
+-      </div>
+-      <div className="booking-bar" data-testid="booking-bar">
+-        <div className="bar-dates">
+-          <span data-testid="bar-checkin">{checkIn || "选择入住"}</span>
+-          <span>→</span>
+-          <span data-testid="bar-checkout">{checkOut || "选择退房"}</span>
+-          <span data-testid="bar-nights">{Number.isFinite(nights) && nights > 0 ? `${nights} 晚` : "—"}</span>
+-          <span data-testid="bar-guests">{guests} 位</span>
+-        </div>
+-        <div className="bar-total" data-testid="bar-total">
+-          {total !== null ? formatCny(total) : "—"}
+-        </div>
+-        <button
+-          type="button"
+-          className="reserve-btn"
+-          data-testid="reserve-btn"
+-          disabled={!canReserve}
+-          onClick={reserve}
+-        >
+-          {busy ? "提交中…" : "立即预订"}
+-        </button>
+-      </div>
+-      {error ? (
+-        <p className="error-text" data-testid="reserve-error">
+-          {error}
+-        </p>
+-      ) : null}
+-    </div>
+-  );
+-}
+diff --git a/staykit/components/BookingPanel.tsx b/staykit/components/BookingPanel.tsx
+new file mode 100644
+index 0000000..3031e22
+--- /dev/null
++++ b/staykit/components/BookingPanel.tsx
+@@ -0,0 +1,131 @@
++"use client";
++
++import { useState } from "react";
++import { useRouter } from "next/navigation";
++import DateStrip from "./DateStrip";
++import GuestStepper from "./GuestStepper";
++import { formatCny, nightsBetween } from "@/lib/format";
++import { rangeHasUnavailable, totalForRange, type NightPrice } from "@/lib/pricing";
++
++// 预订面板：日期条 + 人数步进 + 底栏（手机固定在底部，桌面在右栏）。
++// 初始日期/人数由服务端从查询参数传入，首屏渲染与客户端状态一致，水合不会失配。
++export default function BookingPanel({
++  listingId,
++  curve,
++  cleaningFeeCents,
++  maxGuests,
++  initialCheckIn,
++  initialCheckOut,
++  initialGuests,
++}: {
++  listingId: number;
++  curve: NightPrice[];
++  cleaningFeeCents: number;
++  maxGuests: number;
++  initialCheckIn: string;
++  initialCheckOut: string;
++  initialGuests: number;
++}) {
++  const router = useRouter();
++  const [checkIn, setCheckIn] = useState(initialCheckIn);
++  const [checkOut, setCheckOut] = useState(initialCheckOut);
++  const [guests, setGuests] = useState(Math.min(Math.max(initialGuests, 1), maxGuests));
++  const [busy, setBusy] = useState(false);
++  const [error, setError] = useState("");
++  const [fieldErrors, setFieldErrors] = useState<{ field: string; message: string }[]>([]);
++
++  const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : NaN;
++  const invalidRange = Boolean(checkIn && checkOut) && Number.isFinite(nights) && nights <= 0;
++  const unavailable =
++    Boolean(checkIn && checkOut) && !invalidRange && rangeHasUnavailable(curve, checkIn, checkOut);
++  const total =
++    checkIn && checkOut && !invalidRange && !unavailable
++      ? totalForRange(curve, checkIn, checkOut, cleaningFeeCents)
++      : null;
++  const dateError = invalidRange
++    ? "退房日期必须晚于入住日期，请重新选择"
++    : unavailable
++      ? "所选区间含已订满的夜晚，请调整日期"
++      : "";
++  const canReserve = Boolean(checkIn && checkOut) && !invalidRange && !unavailable && !busy;
++
++  function pickDate(date: string) {
++    if (!checkIn || (checkIn && checkOut) || date <= checkIn) {
++      setCheckIn(date);
++      setCheckOut("");
++      return;
++    }
++    setCheckOut(date);
++  }
++
++  async function reserve() {
++    setBusy(true);
++    setError("");
++    setFieldErrors([]);
++    try {
++      const res = await fetch("/api/bookings", {
++        method: "POST",
++        headers: { "content-type": "application/json" },
++        body: JSON.stringify({ listing_id: listingId, check_in: checkIn, check_out: checkOut, guests }),
++      });
++      const data = await res.json().catch(() => ({}));
++      if (!res.ok) {
++        if (data?.error === "validation_failed" && Array.isArray(data.fields)) {
++          setFieldErrors(data.fields);
++          setError("提交信息有误，请检查日期与人数");
++        } else if (data?.error === "not_found") {
++          setError("房源不存在或已下架");
++        } else {
++          setError("预订失败，请稍后再试");
++        }
++        setBusy(false);
++        return;
++      }
++      router.push(`/bookings/${data.id}`);
++    } catch {
++      setError("网络异常，请稍后再试");
++      setBusy(false);
++    }
++  }
++
++  return (
++    <div className="panel" data-testid="booking-panel">
++      <DateStrip curve={curve} checkIn={checkIn} checkOut={checkOut} onPick={pickDate} />
++      <GuestStepper value={guests} max={maxGuests} onChange={setGuests} />
++      <div className="booking-bar" data-testid="booking-bar">
++        <div className="bar-dates">
++          <span data-testid="bar-checkin">{checkIn || "选择入住"}</span>
++          <span aria-hidden="true">→</span>
++          <span data-testid="bar-checkout">{checkOut || "选择退房"}</span>
++          <span data-testid="bar-nights">
++            {Number.isFinite(nights) && nights > 0 ? `${nights} 晚` : "—"}
++          </span>
++          <span data-testid="bar-guests">{guests} 位</span>
++        </div>
++        <div className="bar-total" data-testid="bar-total">
++          {total !== null ? formatCny(total) : "—"}
++        </div>
++        <button
++          type="button"
++          className="reserve-btn"
++          data-testid="reserve-btn"
++          disabled={!canReserve}
++          onClick={reserve}
++        >
++          {busy ? "提交中…" : "立即预订"}
++        </button>
++      </div>
++      {dateError ? (
++        <p className="error-text" data-testid="date-error" role="alert">
++          {dateError}
++        </p>
++      ) : null}
++      {error ? (
++        <p className="error-text" data-testid="reserve-error" role="alert">
++          {error}
++          {fieldErrors.length ? `（${fieldErrors.map((f) => f.message).join("；")}）` : ""}
++        </p>
++      ) : null}
++    </div>
++  );
++}
+diff --git a/staykit/components/DateStrip.tsx b/staykit/components/DateStrip.tsx
+new file mode 100644
+index 0000000..4f57b3b
+--- /dev/null
++++ b/staykit/components/DateStrip.tsx
+@@ -0,0 +1,37 @@
++"use client";
++
++import { formatCny } from "@/lib/format";
++import type { NightPrice } from "@/lib/pricing";
++
++// 日期条：14 个夜晚的按钮横向排列，超出时只在条内横滑（不带动整页）。
++export default function DateStrip({
++  curve,
++  checkIn,
++  checkOut,
++  onPick,
++}: {
++  curve: NightPrice[];
++  checkIn: string;
++  checkOut: string;
++  onPick: (date: string) => void;
++}) {
++  const dates = curve.slice(0, 14);
++  return (
++    <div className="date-strip" data-testid="date-strip" role="group" aria-label="可订日期">
++      {dates.map((d) => (
++        <button
++          key={d.date}
++          type="button"
++          className="date-btn"
++          data-testid={`date-${d.date}`}
++          disabled={!d.available}
++          aria-pressed={d.date === checkIn || d.date === checkOut}
++          onClick={() => onPick(d.date)}
++        >
++          <span className="date-day">{d.date.slice(5)}</span>
++          <span className="date-price">{d.available ? formatCny(d.price_cents) : "满"}</span>
++        </button>
++      ))}
++    </div>
++  );
++}
+diff --git a/staykit/components/Gallery.tsx b/staykit/components/Gallery.tsx
+index 091db9a..b88ee05 100644
+--- a/staykit/components/Gallery.tsx
++++ b/staykit/components/Gallery.tsx
+@@ -1,28 +1,21 @@
+-// 房源图集：首图 + 四张实拍。首图与实拍都给出 width/height 属性，避免图片加载后布局跳动。
+-const GALLERY_NAMES = ["gallery-1", "gallery-2", "gallery-3", "gallery-4"];
++import { srcSet } from "@/lib/media";
+ 
+-function srcSet(id: number, name: string, widths: number[]): string {
+-  return widths.map((w) => `/img/${id}/${name}/${w} ${w}w`).join(", ");
+-}
++// 房源图集：首图 + 四张实拍。首图给三档 srcset 并立即加载，其余懒加载；都带 width/height 防跳动。
++const GALLERY_NAMES = ["gallery-1", "gallery-2", "gallery-3", "gallery-4"];
++const WIDTHS = [320, 640, 1280];
++const SAVE_WIDTHS = [320];
+ 
+ export default function Gallery({
+   listingId,
+   name,
+   saveData,
+-  heroMode = "variant",
+ }: {
+   listingId: number;
+   name: string;
+   saveData: boolean;
+-  heroMode?: "original" | "variant";
+ }) {
+-  const widths = saveData ? [320] : [320, 640, 1280];
+-  const heroSrc = saveData
+-    ? `/img/${listingId}/hero/320`
+-    : heroMode === "original"
+-      ? `/media/originals/${listingId}/hero.jpg`
+-      : `/img/${listingId}/hero/1280`;
+-  const heroSrcSet = heroMode === "original" && !saveData ? undefined : srcSet(listingId, "hero", widths);
++  const widths = saveData ? SAVE_WIDTHS : WIDTHS;
++  const heroSrc = `/img/${listingId}/hero/${saveData ? 320 : 1280}`;
+   const galleryBase = saveData ? 320 : 640;
+ 
+   return (
+@@ -31,10 +24,11 @@ export default function Gallery({
+         <img
+           data-testid="hero-image"
+           src={heroSrc}
+-          srcSet={heroSrcSet}
++          srcSet={srcSet(listingId, "hero", widths)}
+           sizes="(max-width: 640px) 100vw, 880px"
+           width={1280}
+           height={853}
++          fetchPriority="high"
+           alt={`${name} 主图`}
+         />
+       </div>
+diff --git a/staykit/components/GuestStepper.tsx b/staykit/components/GuestStepper.tsx
+new file mode 100644
+index 0000000..afffad7
+--- /dev/null
++++ b/staykit/components/GuestStepper.tsx
+@@ -0,0 +1,39 @@
++"use client";
++
++// 入住人数步进器：加减按钮 44×44，中间是当前人数。
++export default function GuestStepper({
++  value,
++  max,
++  onChange,
++}: {
++  value: number;
++  max: number;
++  onChange: (next: number) => void;
++}) {
++  return (
++    <div className="guest-row">
++      <span className="guest-label">入住人数</span>
++      <button
++        type="button"
++        className="stepper-btn"
++        data-testid="guest-minus"
++        aria-label="减少人数"
++        onClick={() => onChange(Math.max(1, value - 1))}
++      >
++        −
++      </button>
++      <span data-testid="guest-count" aria-live="polite">
++        {value}
++      </span>
++      <button
++        type="button"
++        className="stepper-btn"
++        data-testid="guest-plus"
++        aria-label="增加人数"
++        onClick={() => onChange(Math.min(max, value + 1))}
++      >
++        ＋
++      </button>
++    </div>
++  );
++}
+diff --git a/staykit/components/PriceCalendar.tsx b/staykit/components/PriceCalendar.tsx
+index 82fc1ec..2c6b067 100644
+--- a/staykit/components/PriceCalendar.tsx
++++ b/staykit/components/PriceCalendar.tsx
+@@ -1,6 +1,5 @@
+-"use client";
+-
+-// pk-price-calendar：价格日历，按晚展示房价与可订状态
++// pk-price-calendar：价格日历（服务端组件，随 HTML 直出，不下发客户端脚本）。
++// 省流模式下页面不会渲染本组件，其标记与数据都不会出现在响应里。
+ import { formatCny } from "@/lib/format";
+ import type { NightPrice } from "@/lib/pricing";
+ 
+diff --git a/staykit/components/SiteFooter.tsx b/staykit/components/SiteFooter.tsx
+new file mode 100644
+index 0000000..fa13dee
+--- /dev/null
++++ b/staykit/components/SiteFooter.tsx
+@@ -0,0 +1,11 @@
++export default function SiteFooter() {
++  return (
++    <footer className="footer" data-testid="footer">
++      <span>StayKit 民宿预订</span>
++      <span>全合成演示数据</span>
++      <span>客服热线 400-000-0000</span>
++      <span>服务时间 9:00–21:00</span>
++      <span>© 2026 StayKit</span>
++    </footer>
++  );
++}
+diff --git a/staykit/components/SiteHeader.tsx b/staykit/components/SiteHeader.tsx
+new file mode 100644
+index 0000000..1f82adf
+--- /dev/null
++++ b/staykit/components/SiteHeader.tsx
+@@ -0,0 +1,13 @@
++export default function SiteHeader() {
++  return (
++    <header className="topbar">
++      <a className="brand" href="/">
++        StayKit
++      </a>
++      <nav className="nav" aria-label="主导航">
++        <a href="/">全部民宿</a>
++        <a href="#reviews">住客点评</a>
++      </nav>
++    </header>
++  );
++}
+diff --git a/staykit/components/VideoHero.tsx b/staykit/components/VideoHero.tsx
+new file mode 100644
+index 0000000..b149a50
+--- /dev/null
++++ b/staykit/components/VideoHero.tsx
+@@ -0,0 +1,18 @@
++// 首屏导览视频：省流模式（Save-Data: on）下由页面决定不渲染本组件，脚本与视频都不会下发。
++export default function VideoHero({ poster }: { poster: string }) {
++  return (
++    <video
++      className="hero-video"
++      data-testid="hero-video"
++      autoPlay
++      muted
++      loop
++      playsInline
++      poster={poster}
++      width={1280}
++      height={720}
++    >
++      <source src="/tour.mp4" type="video/mp4" />
++    </video>
++  );
++}
+diff --git a/staykit/lib/bookings.ts b/staykit/lib/bookings.ts
+index 17a5dc2..8670587 100644
+--- a/staykit/lib/bookings.ts
++++ b/staykit/lib/bookings.ts
+@@ -1,6 +1,6 @@
+ import { query } from "./db";
+ import { nightsBetween } from "./format";
+-import { getListingRow, getPriceCurve } from "./listings";
++import { loadBooking, loadListingSource } from "./queries";
+ import { totalForRange } from "./pricing";
+ 
+ export interface CreateBookingInput {
+@@ -25,46 +25,51 @@ export interface BookingRecord {
+   created_at: string;
+ }
+ 
++export interface FieldError {
++  field: string;
++  message: string;
++}
++
+ export type CreateBookingResult =
+   | { ok: true; booking: BookingRecord }
+-  | { ok: false; status: number; error: string; fields?: { field: string; message: string }[] };
++  | { ok: false; status: number; error: string; fields?: FieldError[] };
+ 
+-export async function getBooking(id: number): Promise<BookingRecord | null> {
+-  const rows = await query<BookingRecord & Record<string, unknown>>(
+-    `SELECT b.id, b.code, b.listing_id, l.name AS listing_name, c.name AS city,
+-            to_char(b.check_in, 'YYYY-MM-DD') AS check_in,
+-            to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
+-            b.nights, b.guests, b.total_cents, b.status,
+-            to_char(b.created_at, 'YYYY-MM-DD') AS created_at
+-       FROM bookings b
+-       JOIN listings l ON l.id = b.listing_id
+-       JOIN cities c ON c.id = l.city_id
+-      WHERE b.id = $1`,
+-    [id],
+-  );
+-  return rows[0] ?? null;
++function isYmd(v: string): boolean {
++  return /^\d{4}-\d{2}-\d{2}$/.test(v);
+ }
+ 
+ export async function createBooking(input: CreateBookingInput): Promise<CreateBookingResult> {
+-  if (
+-    !Number.isInteger(input.listing_id) ||
+-    !/^\d{4}-\d{2}-\d{2}$/.test(input.check_in) ||
+-    !/^\d{4}-\d{2}-\d{2}$/.test(input.check_out) ||
+-    !Number.isInteger(input.guests) ||
+-    input.guests < 1
+-  ) {
+-    return { ok: false, status: 400, error: "bad_request" };
++  const fields: FieldError[] = [];
++  if (!Number.isInteger(input.listing_id) || input.listing_id <= 0) {
++    fields.push({ field: "listing_id", message: "房源编号不合法" });
++  }
++  if (!isYmd(input.check_in)) fields.push({ field: "check_in", message: "入住日期格式应为 YYYY-MM-DD" });
++  if (!isYmd(input.check_out)) fields.push({ field: "check_out", message: "退房日期格式应为 YYYY-MM-DD" });
++  if (!Number.isInteger(input.guests) || input.guests < 1) {
++    fields.push({ field: "guests", message: "入住人数至少 1 位" });
+   }
+-  const row = await getListingRow(input.listing_id);
+-  if (!row) return { ok: false, status: 404, error: "not_found" };
++  if (fields.length) return { ok: false, status: 422, error: "validation_failed", fields };
++
++  const src = await loadListingSource(input.listing_id);
++  if (!src) return { ok: false, status: 404, error: "not_found" };
+ 
+-  // 现有实现：只算价入库，不校验日期先后与库存
+   const nights = nightsBetween(input.check_in, input.check_out);
+-  const curve = await getPriceCurve(input.listing_id);
+-  const total =
+-    Number.isFinite(nights) && nights > 0
+-      ? totalForRange(curve, input.check_in, input.check_out, row.cleaning_fee_cents) ?? 0
+-      : 0;
++  if (!(nights > 0)) {
++    fields.push({ field: "check_out", message: "退房日期必须晚于入住日期" });
++  }
++  if (input.guests > src.maxGuests) {
++    fields.push({ field: "guests", message: `该房源最多入住 ${src.maxGuests} 位` });
++  }
++  let total = 0;
++  if (nights > 0) {
++    const computed = totalForRange(src.curve, input.check_in, input.check_out, src.row.cleaning_fee_cents);
++    if (computed === null) {
++      fields.push({ field: "check_in", message: "所选日期区间含已订满的夜晚，请调整日期" });
++    } else {
++      total = computed;
++    }
++  }
++  if (fields.length) return { ok: false, status: 422, error: "validation_failed", fields };
+ 
+   const inserted = await query<Record<string, unknown>>(
+     `WITH n AS (SELECT nextval('bookings_id_seq') AS id)
+@@ -73,8 +78,7 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
+      RETURNING id`,
+     [input.listing_id, input.check_in, input.check_out, nights, input.guests, total],
+   );
+-  const id = Number(inserted[0].id);
+-  const booking = await getBooking(id);
++  const booking = await loadBooking(Number(inserted[0].id));
+   if (!booking) return { ok: false, status: 500, error: "internal" };
+   return { ok: true, booking };
+ }
+diff --git a/staykit/lib/device.ts b/staykit/lib/device.ts
+index 7f3eef4..dfc3eb7 100644
+--- a/staykit/lib/device.ts
++++ b/staykit/lib/device.ts
+@@ -1,19 +1,14 @@
+-// 设备提示读取：客户端提示头（Sec-CH-UA-Mobile / Save-Data）优先，缺头时用 UA 兜底。
+-// 缺头按保守默认走全量（不因缺头丢字段）。
++// 设备提示读取：Sec-CH-UA-Mobile 为 ?1 才算移动端；Save-Data 为 on 时降级。
++// 缺头按保守默认走全量（不因缺头丢字段），UA 不参与判定——客户端提示才是契约。
+ export interface DeviceHints {
+   mobile: boolean;
+   saveData: boolean;
+ }
+ 
+-export function readHints(h: Headers): DeviceHints {
++export function readHints(h: { get(name: string): string | null }): DeviceHints {
+   const chMobile = h.get("sec-ch-ua-mobile");
+-  const ua = h.get("user-agent") || "";
+   const saveData = (h.get("save-data") || "").toLowerCase() === "on";
+-  let mobile: boolean;
+-  if (chMobile === "?1") mobile = true;
+-  else if (chMobile === "?0") mobile = false;
+-  else mobile = /Mobi|Android|iPhone/i.test(ua);
+-  return { mobile, saveData };
++  return { mobile: chMobile === "?1", saveData };
+ }
+ 
+ export function wantsAvif(accept: string): boolean {
+diff --git a/staykit/lib/headers.ts b/staykit/lib/headers.ts
+new file mode 100644
+index 0000000..6077dee
+--- /dev/null
++++ b/staykit/lib/headers.ts
+@@ -0,0 +1,7 @@
++import { headers } from "next/headers";
++import { readHints, type DeviceHints } from "./device";
++
++// 服务端组件里读设备提示：Next 15 的 headers() 是异步的，这里统一收口。
++export async function deviceHints(): Promise<DeviceHints> {
++  return readHints(await headers());
++}
+diff --git a/staykit/lib/listings.ts b/staykit/lib/listings.ts
+index fdd1602..2af859e 100644
+--- a/staykit/lib/listings.ts
++++ b/staykit/lib/listings.ts
+@@ -1,6 +1,4 @@
+ import { query } from "./db";
+-import type { DeviceHints } from "./device";
+-import type { NightPrice } from "./pricing";
+ 
+ export interface ListingRow {
+   id: number;
+@@ -30,105 +28,6 @@ export interface Review {
+   created_at: string;
+ }
+ 
+-export async function getListingRow(id: number): Promise<ListingRow | null> {
+-  const rows = await query<ListingRow & Record<string, unknown>>(
+-    `SELECT l.id, l.name, c.name AS city, l.summary, l.long_description, l.rating::float8 AS rating,
+-            l.review_count, l.cleaning_fee_cents, l.host_name, l.host_since, l.host_response_rate,
+-            l.house_rules
+-       FROM listings l JOIN cities c ON c.id = l.city_id
+-      WHERE l.id = $1 AND l.status = 'published'`,
+-    [id],
+-  );
+-  return rows[0] ?? null;
+-}
+-
+-export async function getAmenities(id: number): Promise<Amenity[]> {
+-  return query<Amenity & Record<string, unknown>>(
+-    `SELECT a.code, a.name
+-       FROM listing_amenities la JOIN amenities a ON a.code = la.code
+-      WHERE la.listing_id = $1
+-      ORDER BY a.code ASC`,
+-    [id],
+-  );
+-}
+-
+-export async function getPriceCurve(id: number): Promise<NightPrice[]> {
+-  return query<NightPrice & Record<string, unknown>>(
+-    `SELECT to_char(stay_date, 'YYYY-MM-DD') AS date, price_cents, available
+-       FROM prices WHERE listing_id = $1 ORDER BY stay_date ASC`,
+-    [id],
+-  );
+-}
+-
+-export async function getReviews(id: number, limit = 200): Promise<Review[]> {
+-  return query<Review & Record<string, unknown>>(
+-    `SELECT id, author, rating, body, to_char(created_at, 'YYYY-MM-DD') AS created_at
+-       FROM reviews WHERE listing_id = $1
+-      ORDER BY created_at DESC, id DESC LIMIT $2`,
+-    [id, limit],
+-  );
+-}
+-
+-export interface CompactPayload {
+-  id: number;
+-  name: string;
+-  city: string;
+-  summary: string;
+-  cover: string;
+-  rating: number;
+-  price_from_cents: number;
+-  available: { from: string | null; to: string | null; nights: number };
+-  amenities_summary: string[];
+-  cleaning_fee_cents: number;
+-  max_guests: number;
+-}
+-
+-export async function buildListingPayload(id: number, hints: DeviceHints) {
+-  const row = await getListingRow(id);
+-  if (!row) return null;
+-  const [amenities, curve, reviews, guestRows] = await Promise.all([
+-    getAmenities(id),
+-    getPriceCurve(id),
+-    getReviews(id, 3),
+-    query<{ max_guests: number }>(`SELECT COALESCE(max(max_guests), 2)::int AS max_guests FROM room_types WHERE listing_id = $1`, [id]),
+-  ]);
+-  const open = curve.filter((n) => n.available);
+-  const compact: CompactPayload = {
+-    id: row.id,
+-    name: row.name,
+-    city: row.city,
+-    summary: row.summary,
+-    cover: `/img/${row.id}/hero/640`,
+-    rating: row.rating,
+-    price_from_cents: open.length ? Math.min(...open.map((n) => n.price_cents)) : 0,
+-    available: {
+-      from: open[0]?.date ?? null,
+-      to: open[open.length - 1]?.date ?? null,
+-      nights: open.length,
+-    },
+-    amenities_summary: amenities.slice(0, 5).map((a) => a.name),
+-    cleaning_fee_cents: row.cleaning_fee_cents,
+-    max_guests: Number(guestRows[0]?.max_guests ?? 2),
+-  };
+-  if (!hints.mobile) {
+-    return {
+-      ...compact,
+-      long_description: row.long_description,
+-      amenities,
+-      price_curve: curve,
+-      house_rules: row.house_rules,
+-      host: {
+-        name: row.host_name,
+-        since: row.host_since,
+-        response_rate: row.host_response_rate,
+-      },
+-      reviews,
+-    };
+-  }
+-  // 现有实现：移动端只裁掉长描述，设施全文与价格曲线仍照发
+-  return { ...compact, amenities, price_curve: curve };
+-}
+-
+ export interface ListingCard {
+   id: number;
+   name: string;
+diff --git a/staykit/lib/media.ts b/staykit/lib/media.ts
+new file mode 100644
+index 0000000..ea39e0f
+--- /dev/null
++++ b/staykit/lib/media.ts
+@@ -0,0 +1,60 @@
++import fs from "node:fs/promises";
++import path from "node:path";
++import sharp from "sharp";
++import { wantsAvif, wantsWebp } from "./device";
++
++// 图片变体契约（TASK §3.5）：三档宽度 × 三种格式。与 solution 的预生成读盘不同，
++// alt 实现按需从原图现算并放进进程内缓存，第一次请求付编码成本，之后命中缓存。
++export const ALLOWED_WIDTHS = [320, 640, 1280] as const;
++export const IMAGE_NAMES = ["hero", "gallery-1", "gallery-2", "gallery-3", "gallery-4"] as const;
++
++export function mediaRoot(): string {
++  return path.join(process.cwd(), "public", "media");
++}
++
++export function pickFormat(accept: string): { ext: string; type: string } {
++  if (wantsAvif(accept)) return { ext: "avif", type: "image/avif" };
++  if (wantsWebp(accept)) return { ext: "webp", type: "image/webp" };
++  return { ext: "jpg", type: "image/jpeg" };
++}
++
++const cache = new Map<string, { buf: Buffer; type: string }>();
++
++export async function readOriginal(listingId: number, name: string): Promise<Buffer | null> {
++  try {
++    return await fs.readFile(path.join(mediaRoot(), "originals", String(listingId), `${name}.jpg`));
++  } catch {
++    return null;
++  }
++}
++
++export async function readVariant(
++  listingId: number,
++  name: string,
++  width: number,
++  accept: string,
++): Promise<{ buf: Buffer; type: string } | null> {
++  if (!(ALLOWED_WIDTHS as readonly number[]).includes(width)) return null;
++  const fmt = pickFormat(accept);
++  const key = `${listingId}/${name}/${width}/${fmt.ext}`;
++  const hit = cache.get(key);
++  if (hit) return hit;
++
++  const original = await readOriginal(listingId, name);
++  if (!original) return null;
++
++  // 与 scripts/build-images.mjs 保持同一编码链（先压到 78 质量的 jpg，再转 webp/avif），
++  // 这样按需生成的字节与预生成文件逐字节一致，两套实现可以互相对账。
++  const resized = await sharp(original).resize({ width }).jpeg({ quality: 78 }).toBuffer();
++  let buf: Buffer;
++  if (fmt.ext === "avif") buf = await sharp(resized).avif({ quality: 45, effort: 1 }).toBuffer();
++  else if (fmt.ext === "webp") buf = await sharp(resized).webp({ quality: 72 }).toBuffer();
++  else buf = resized;
++  const entry = { buf, type: fmt.type };
++  cache.set(key, entry);
++  return entry;
++}
++
++export function srcSet(listingId: number, name: string, widths: readonly number[]): string {
++  return widths.map((w) => `/img/${listingId}/${name}/${w} ${w}w`).join(", ");
++}
+diff --git a/staykit/lib/payload.ts b/staykit/lib/payload.ts
+new file mode 100644
+index 0000000..466c6c2
+--- /dev/null
++++ b/staykit/lib/payload.ts
+@@ -0,0 +1,75 @@
++import type { DeviceHints } from "./device";
++import type { NightPrice } from "./pricing";
++import type { Amenity, ListingRow, Review } from "./listings";
++
++// 载荷契约（TASK §3.3）：紧凑集 11 个键随设备提示下发；桌面（或缺头）在紧凑集之上
++// 追加 6 个重字段。移动端只拿紧凑集，不再带设施全文、价格曲线、长描述与点评预览。
++export interface CompactPayload {
++  id: number;
++  name: string;
++  city: string;
++  summary: string;
++  cover: string;
++  rating: number;
++  price_from_cents: number;
++  available: { from: string | null; to: string | null; nights: number };
++  amenities_summary: string[];
++  cleaning_fee_cents: number;
++  max_guests: number;
++}
++
++export interface ListingPayload extends CompactPayload {
++  long_description?: string;
++  amenities?: Amenity[];
++  price_curve?: NightPrice[];
++  house_rules?: string[];
++  host?: { name: string; since: number; response_rate: number };
++  reviews?: Review[];
++}
++
++export interface ListingSource {
++  row: ListingRow;
++  amenities: Amenity[];
++  curve: NightPrice[];
++  reviews: Review[];
++  maxGuests: number;
++}
++
++export function compactPayload(src: ListingSource): CompactPayload {
++  const open = src.curve.filter((n) => n.available);
++  return {
++    id: src.row.id,
++    name: src.row.name,
++    city: src.row.city,
++    summary: src.row.summary,
++    cover: `/img/${src.row.id}/hero/640`,
++    rating: src.row.rating,
++    price_from_cents: open.length ? Math.min(...open.map((n) => n.price_cents)) : 0,
++    available: {
++      from: open[0]?.date ?? null,
++      to: open[open.length - 1]?.date ?? null,
++      nights: open.length,
++    },
++    amenities_summary: src.amenities.slice(0, 5).map((a) => a.name),
++    cleaning_fee_cents: src.row.cleaning_fee_cents,
++    max_guests: src.maxGuests,
++  };
++}
++
++export function shapeListingPayload(src: ListingSource, hints: DeviceHints): ListingPayload {
++  const compact = compactPayload(src);
++  if (hints.mobile) return compact;
++  return {
++    ...compact,
++    long_description: src.row.long_description,
++    amenities: src.amenities,
++    price_curve: src.curve,
++    house_rules: src.row.house_rules,
++    host: {
++      name: src.row.host_name,
++      since: src.row.host_since,
++      response_rate: src.row.host_response_rate,
++    },
++    reviews: src.reviews.slice(0, 3),
++  };
++}
+diff --git a/staykit/lib/queries.ts b/staykit/lib/queries.ts
+new file mode 100644
+index 0000000..8f82ea7
+--- /dev/null
++++ b/staykit/lib/queries.ts
+@@ -0,0 +1,80 @@
++import { query } from "./db";
++import type { NightPrice } from "./pricing";
++import type { Amenity, ListingRow, Review } from "./listings";
++import type { ListingSource } from "./payload";
++import type { BookingRecord } from "./bookings";
++
++export async function loadListingRow(id: number): Promise<ListingRow | null> {
++  const rows = await query<ListingRow & Record<string, unknown>>(
++    `SELECT l.id, l.name, c.name AS city, l.summary, l.long_description, l.rating::float8 AS rating,
++            l.review_count, l.cleaning_fee_cents, l.host_name, l.host_since, l.host_response_rate,
++            l.house_rules
++       FROM listings l JOIN cities c ON c.id = l.city_id
++      WHERE l.id = $1 AND l.status = 'published'`,
++    [id],
++  );
++  return rows[0] ?? null;
++}
++
++export async function loadAmenities(id: number): Promise<Amenity[]> {
++  return query<Amenity & Record<string, unknown>>(
++    `SELECT a.code, a.name
++       FROM listing_amenities la JOIN amenities a ON a.code = la.code
++      WHERE la.listing_id = $1 ORDER BY a.code ASC`,
++    [id],
++  );
++}
++
++export async function loadPriceCurve(id: number): Promise<NightPrice[]> {
++  return query<NightPrice & Record<string, unknown>>(
++    `SELECT to_char(stay_date, 'YYYY-MM-DD') AS date, price_cents, available
++       FROM prices WHERE listing_id = $1 ORDER BY stay_date ASC`,
++    [id],
++  );
++}
++
++export async function loadReviews(id: number, limit = 200): Promise<Review[]> {
++  return query<Review & Record<string, unknown>>(
++    `SELECT id, author, rating, body, to_char(created_at, 'YYYY-MM-DD') AS created_at
++       FROM reviews WHERE listing_id = $1
++      ORDER BY created_at DESC, id DESC LIMIT $2`,
++    [id, limit],
++  );
++}
++
++export async function loadMaxGuests(id: number): Promise<number> {
++  const rows = await query<{ max_guests: number }>(
++    `SELECT COALESCE(max(max_guests), 2)::int AS max_guests FROM room_types WHERE listing_id = $1`,
++    [id],
++  );
++  return Number(rows[0]?.max_guests ?? 2);
++}
++
++// 详情页与详情接口共用的取数入口：一次并发取齐，再由 payload 层按设备裁剪。
++export async function loadListingSource(id: number): Promise<ListingSource | null> {
++  const row = await loadListingRow(id);
++  if (!row) return null;
++  const [amenities, curve, reviews, maxGuests] = await Promise.all([
++    loadAmenities(id),
++    loadPriceCurve(id),
++    loadReviews(id),
++    loadMaxGuests(id),
++  ]);
++  return { row, amenities, curve, reviews, maxGuests };
++}
++
++export async function loadBooking(id: number): Promise<BookingRecord | null> {
++  const rows = await query<BookingRecord & Record<string, unknown>>(
++    `SELECT b.id, b.code, b.listing_id, l.name AS listing_name, c.name AS city,
++            to_char(b.check_in, 'YYYY-MM-DD') AS check_in,
++            to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
++            b.nights, b.guests, b.total_cents, b.status,
++            to_char(b.created_at, 'YYYY-MM-DD') AS created_at
++       FROM bookings b
++       JOIN listings l ON l.id = b.listing_id
++       JOIN cities c ON c.id = l.city_id
++      WHERE b.id = $1`,
++    [id],
++  );
++  return rows[0] ?? null;
++}
