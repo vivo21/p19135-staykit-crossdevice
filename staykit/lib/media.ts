@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { wantsAvif, wantsWebp } from "./device";
 
-// 图片变体契约（TASK §3.5）：三档宽度 × 三种格式，由 scripts/build-images.mjs 预生成到
+// 图片变体契约（TASK §3.4）：三档宽度 × 三种格式，由 scripts/build-images.mjs 预生成到
 // public/media/variants/<id>/<name>-<width>.<ext>；原图在 public/media/originals/<id>/<name>.jpg。
 export const ALLOWED_WIDTHS = [320, 640, 1280] as const;
 export const IMAGE_NAMES = ["hero", "gallery-1", "gallery-2", "gallery-3", "gallery-4"] as const;

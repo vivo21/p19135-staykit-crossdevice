@@ -1,4 +1,4 @@
-// h1–h6 设备裁剪（TASK §7）：按 Sec-CH-UA-Mobile 提示裁剪载荷，缺头保守走全量，
+// h1–h6 设备裁剪（TASK §4）：按 Sec-CH-UA-Mobile 提示裁剪载荷，缺头保守走全量，
 // 响应带 Vary/ETag 缓存维度，桌面/移动字节比达标，字段集严格区分。
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import * as H from "./harness";
@@ -35,6 +35,10 @@ describe("设备裁剪", () => {
     const r = await H.http("GET", URL, { headers: MOBILE });
     expect(r.status).toBe(200);
     const b = r.body;
+    expect(
+      Object.keys(b).length,
+      `移动载荷应恰为 11 键，实际 ${Object.keys(b).length} 键：${Object.keys(b).join(",")}`,
+    ).toBe(COMPACT_KEYS.length);
     expect(b.long_description, "移动载荷仍含 long_description").toBeUndefined();
     const full = await H.amenityCount(H.LISTING_ID);
     expect(full, "oracle：房源 1 的设施数应 ≥ 10").toBeGreaterThanOrEqual(10);
@@ -73,6 +77,11 @@ describe("设备裁剪", () => {
     const d1 = await H.http("GET", URL, { headers: DESKTOP });
     const vary = (m1.headers.get("vary") || "").toLowerCase();
     expect(vary, `Vary 未包含 Sec-CH-UA-Mobile：${vary}`).toContain("sec-ch-ua-mobile");
+    expect(vary, `Vary 未包含 Save-Data：${vary}`).toContain("save-data");
+    expect(vary, `Vary 未包含 Accept：${vary}`).toContain("accept");
+    const cc = (m1.headers.get("cache-control") || "").toLowerCase();
+    expect(cc, `Cache-Control 应含 private：${cc}`).toContain("private");
+    expect(cc, `Cache-Control 应含 max-age=30：${cc}`).toMatch(/max-age=30\b/);
     const em = m1.headers.get("etag");
     const ed = d1.headers.get("etag");
     expect(em, "移动响应缺 ETag").toBeTruthy();
@@ -96,6 +105,10 @@ describe("设备裁剪", () => {
     const m = await H.http("GET", URL, { headers: MOBILE });
     const d = await H.http("GET", URL, { headers: DESKTOP });
 
+    expect(
+      Object.keys(d.body).length,
+      `桌面载荷应恰为 17 键，实际 ${Object.keys(d.body).length} 键：${Object.keys(d.body).join(",")}`,
+    ).toBe(COMPACT_KEYS.length + FULL_ONLY_KEYS.length);
     for (const k of COMPACT_KEYS) expect(m.body, `移动载荷缺字段 ${k}`).toHaveProperty(k);
     for (const k of ["long_description", "house_rules", "host", "reviews"]) {
       expect(m.body, `移动载荷不应含 ${k}`).not.toHaveProperty(k);
