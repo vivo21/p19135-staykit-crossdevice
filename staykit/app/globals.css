@@ -20,11 +20,25 @@ a {
 }
 
 .page {
-  width: 100%;
-  max-width: 1280px;
+  width: 1280px;
+  max-width: none;
   margin: 0 auto;
   background: #fff;
   min-height: 100vh;
+  transform-origin: top left;
+}
+
+/* 规避写法：保持 1280 固定布局宽度，用 transform 整体缩小以“看起来”适配窄屏 */
+@media (max-width: 1279px) {
+  .page {
+    transform: scale(0.6);
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    transform: scale(0.28125);
+  }
 }
 
 .topbar {
