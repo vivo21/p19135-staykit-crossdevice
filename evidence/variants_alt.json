@@ -94,20 +94,20 @@
     "gallery-1-1280.avif": {
       "status": 200,
       "type": "image/avif",
-      "bytes": 6877,
-      "sha256": "8bbf533a7d9cb2236608ce5b9331236f1b3f8788455975c6a0528e0c6db4de31"
+      "bytes": 7049,
+      "sha256": "e65476bc7e5c43ac59ad57cf3ce7291a44f790419a364cc3fbd4857b788e426c"
     },
     "gallery-1-1280.webp": {
       "status": 200,
       "type": "image/webp",
-      "bytes": 11834,
-      "sha256": "cdbb636bb88c87c93e72ccc58916e5e7691a0407923aeaf9d4882b896f0377bc"
+      "bytes": 11308,
+      "sha256": "5da70f6ad296a789869ea0e5139eb67e37cc385addda83def9e9e947c1a5a076"
     },
     "gallery-1-1280.jpg": {
       "status": 200,
       "type": "image/jpeg",
-      "bytes": 25106,
-      "sha256": "3d3b7abc883c8829f135b7b635072bb121c111059dbe8418879a0cb1de399184"
+      "bytes": 23123,
+      "sha256": "bf0287a44a680e4ce45d6e322bdd831ebd2b1182b34a016b2c1d8a27c4dab06a"
     }
   },
   "preGeneratedFileSha256": {}

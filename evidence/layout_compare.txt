@@ -1,0 +1,5 @@
+layout compare: solution vs alt (Playwright 实测)
+phone: innerWidth=360 scrollWidth=360 rootOffsetWidth=360 reviewColumns=1 bookingBar=fixed 0,360x64
+tablet: innerWidth=768 scrollWidth=768 rootOffsetWidth=768 reviewColumns=2 bookingBar=static 33,702x57
+desktop: innerWidth=1440 scrollWidth=1440 rootOffsetWidth=1280 reviewColumns=3 bookingBar=static 1001,326x57
+deepEqual=true
