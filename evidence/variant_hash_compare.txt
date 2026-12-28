@@ -1,0 +1,20 @@
+variant hash compare: solution(pre-generated file + HTTP) vs alt(on-demand + cache)
+DIFF hero-320.avif type=image/avif/image/avif bytes=476/466 sha256=e6456cbd6180f406/2da36f5a28d097e2 file==http:true
+DIFF hero-320.webp type=image/webp/image/webp bytes=790/742 sha256=c5df511317d3c6d6/66a5fa2f4503d006 file==http:true
+SAME hero-320.jpg type=image/jpeg/image/jpeg bytes=4130/4130 sha256=a8945ee01174bde6/a8945ee01174bde6 file==http:true
+DIFF hero-640.avif type=image/avif/image/avif bytes=1108/4293 sha256=051be1a19e4ea5fe/212d6a55d314f74f file==http:true
+DIFF hero-640.webp type=image/webp/image/webp bytes=14192/20836 sha256=967d5619c96f8b10/321f4e836a7a5ed2 file==http:true
+SAME hero-640.jpg type=image/jpeg/image/jpeg bytes=31240/31240 sha256=b5e2a6128d758c09/b5e2a6128d758c09 file==http:true
+DIFF hero-1280.avif type=image/avif/image/avif bytes=85692/134248 sha256=7b22c96d4c1b3adc/620139d8fd80f196 file==http:true
+DIFF hero-1280.webp type=image/webp/image/webp bytes=204762/243310 sha256=214144f97eea06c6/9a78b29bb6439824 file==http:true
+SAME hero-1280.jpg type=image/jpeg/image/jpeg bytes=238134/238134 sha256=0c99dc53002c3d1f/0c99dc53002c3d1f file==http:true
+DIFF gallery-1-320.avif type=image/avif/image/avif bytes=1786/1550 sha256=8f87961956544324/71199d6df3a8d96a file==http:true
+DIFF gallery-1-320.webp type=image/webp/image/webp bytes=1862/1882 sha256=7294dcab046bf989/abf75769b269426f file==http:true
+SAME gallery-1-320.jpg type=image/jpeg/image/jpeg bytes=3891/3891 sha256=b869aa976a60c6df/b869aa976a60c6df file==http:true
+DIFF gallery-1-640.avif type=image/avif/image/avif bytes=3239/3076 sha256=a0877d80971992da/ea67696e41cdef44 file==http:true
+DIFF gallery-1-640.webp type=image/webp/image/webp bytes=4730/4532 sha256=a360a9a687764717/5dea9547e2ff262e file==http:true
+SAME gallery-1-640.jpg type=image/jpeg/image/jpeg bytes=9529/9529 sha256=22737b73a41749e5/22737b73a41749e5 file==http:true
+DIFF gallery-1-1280.avif type=image/avif/image/avif bytes=7049/6018 sha256=e65476bc7e5c43ac/784253eb504a6195 file==http:true
+DIFF gallery-1-1280.webp type=image/webp/image/webp bytes=11308/10492 sha256=5da70f6ad296a789/d6da10d031cb17d3 file==http:true
+DIFF gallery-1-1280.jpg type=image/jpeg/image/jpeg bytes=23123/25106 sha256=bf0287a44a680e4c/3d3b7abc883c8829 file==http:true
+identical 5/18

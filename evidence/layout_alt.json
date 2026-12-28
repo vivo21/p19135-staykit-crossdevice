@@ -1,0 +1,44 @@
+{
+  "tag": "alt",
+  "layout": {
+    "phone": {
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "rootOffsetWidth": 360,
+      "bookingBar": {
+        "left": 0,
+        "top": 736,
+        "width": 360,
+        "height": 64,
+        "position": "fixed"
+      },
+      "reviewColumns": 1
+    },
+    "tablet": {
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "rootOffsetWidth": 768,
+      "bookingBar": {
+        "left": 33,
+        "top": 4568,
+        "width": 702,
+        "height": 57,
+        "position": "static"
+      },
+      "reviewColumns": 2
+    },
+    "desktop": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "rootOffsetWidth": 1280,
+      "bookingBar": {
+        "left": 1001,
+        "top": 222,
+        "width": 326,
+        "height": 57,
+        "position": "static"
+      },
+      "reviewColumns": 3
+    }
+  }
+}
