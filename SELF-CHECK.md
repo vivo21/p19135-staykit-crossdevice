@@ -7,7 +7,7 @@
 
 | 交付物 | 是否存在且可用 | 证据 |
 | --- | --- | --- |
-| TASK.md | ✓ 258 行，含背景/契约（§3.6 DOM 锚点）/32 例说明/参考解五步/AC 映射/偏差 | 根目录 |
+| TASK.md | ✓ 271 行，含实际初始状态/契约（§3.6 DOM 锚点）/32 例说明/参考解五步/AC 映射/偏差 | 根目录 |
 | trajectory.md | ✓ 3 轮（复现六项 → 断点与裁剪 → 图片/触控/水合与规避） | 根目录 |
 | staykit 初始 30 / 参考解 38 源文件 | ✓ 口径 `ts|tsx|js|mjs|css + package.json`：29+1 / 37+1（全量受控 32 / 40） | `git ls-tree -r --name-only main staykit` |
 | migrations 与图片变体生成脚本 | ✓ `scripts/migrate.js`（8 表幂等）、`scripts/build-images.mjs`（120 张原图 + 1080 个变体 = 1200 个文件） | `evidence/seed.json`、`evidence/clone/baseline_main.txt:8`、`evidence/images_build.json` |
@@ -33,7 +33,7 @@
 
 ## 3. 测试是否真能拦住缺陷（反向验证）
 
-- 在全新克隆的 `main` 上跑判分：10 红，且每组报错文本与缺陷一一对应（`scrollWidth=1288`、移动载荷 13 项设施、
+- 在全新克隆的 `main` 上跑判分：10 红，且每组报错文本与缺陷一一对应（`scrollWidth=1288`、移动载荷 13 键、
   首图指向原图、19 个目标 <44px、首屏 HTML 无标题、确认页无订单号、未知房源 200）。
 - 对参考解做定向破坏（三个 evade 分支）后分别红 8 / 4 / 10 例，说明对应断言不是摆设；
   且 evade-1 首轮暴露出「`transform: scale()` 让 `scrollWidth` 恰好等于视口」的漏洞，已补
