@@ -11,14 +11,14 @@
 | TASK.md / trajectory.md（3 轮）/ SOURCES.md / README.md / EVIDENCE.md / SELF-CHECK.md | 本仓库根目录；`trajectory.md` 分第 1 轮（复现六项）、第 2 轮（断点与裁剪）、第 3 轮（图片/触控/水合与规避） |
 | staykit 初始 30 源文件 / 参考解 38 源文件 | 口径 `staykit/` 下 `*.ts|*.tsx|*.js|*.mjs|*.css` + `package.json`：`git ls-tree -r --name-only main staykit` 29+1、`solution-ref` 37+1（全量受控文件 32 / 40） |
 | verifier 8 文件 32 例 | `verifier/`：`run.sh`、`harness.ts`、`global-setup.mts`、`breakpoints.test.ts`(6)、`device.test.ts`(6)、`images.test.ts`(6)、`touch-degrade.test.ts`(8)、`ssr-regression.test.ts`(6) = 8 文件 32 个 `test(` |
-| solution/fix.patch、alt/fix.patch、evidence/evasion/evade-{1,2,3}.patch | 五个补丁分别 `git diff main solution-ref` / `main alt-ref` / `solution-ref evade-N`；在全新克隆内 `git apply --check` 全部通过（见 §6） |
+| solution/fix.patch、alt/fix.patch、evidence/evasion/evade-{1,2,3}.patch | 五个补丁分别由 `git diff main solution-ref` / `main alt-ref` / `solution-ref evade-N` 加 `-- . ':(exclude)MANIFEST.sha256'` 生成；在全新克隆内 `git apply --check` 全部通过（见 §6） |
 
 ## 2. AC2 独立启动
 
 命令（全新空目录克隆 `D:/ClawHunt/var/audit19135/clone/main`，`git clone -b main` @ `543d966`）：
 
 ```
-npm ci                                   -> exit 0（evidence/clone/npm_ci.txt）
+npm ci --no-audit --no-fund              -> exit 0，102 packages（evidence/clone/npm_ci.txt）
 npm run build                            -> exit 0
 npx vitest run --config vitest.config.ts -> 10 failed | 22 passed (evidence/clone/baseline_main.txt:337)
 git apply solution/fix.patch             -> exit 0
