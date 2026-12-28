@@ -67,7 +67,8 @@ npx vitest run (solution)                32 passed (32)
 
 - 生成规则：`git ls-files` 去掉 `MANIFEST.sha256` 本身，逐文件 `sha256sum`，按路径排序；
   分支同步 main 的文档与证据后各自重算（不同分支代码文件数不同，故条目数不同）。
-- 条目数：`main` 85 项；`solution-ref` / `alt-ref` / `evade-1` / `evade-2` 各 93 项；`evade-3` 94 项。
+- 条目数：`main` 86 项；`solution-ref` / `alt-ref` / `evade-1` / `evade-2` 各 94 项；`evade-3` 95 项
+  （条目数 = 该分支受控文件数 − `MANIFEST.sha256` 自身；各分支另含 1 个 `MANIFEST.sha256`）。
 - 复验方式：每个分支重新 `git clone -b <branch>` 到空目录，`sha256sum -c MANIFEST.sha256` 全部 `OK`。
   记录见 `evidence/clone/manifest_check.txt`。
 
