@@ -1,0 +1,9 @@
+contract compare: solution vs alt
+mobile  status 200/200 bytes 458/458 deepEqual=true
+desktop status 200/200 bytes 6221/6221 deepEqual=true
+ratio desktop/mobile = 13.583 (>=2.0)
+mobile keys (11) = amenities_summary,available,city,cleaning_fee_cents,cover,id,max_guests,name,price_from_cents,rating,summary
+desktop keys (17) = amenities,amenities_summary,available,city,cleaning_fee_cents,cover,host,house_rules,id,long_description,max_guests,name,price_curve,price_from_cents,rating,reviews,summary
+vary mobile = rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Sec-CH-UA-Mobile, Save-Data, Accept
+etag mobile = "cbd481f643439c7445b7fcd512e2953d95006e9d"
+etag desktop = "aa8eb2e17d6dadb0e5186855d6a3ddf611402e03"

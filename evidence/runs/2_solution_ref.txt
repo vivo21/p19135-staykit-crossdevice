@@ -1,0 +1,47 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.8 D:/ClawHunt/deliverables/p19135-staykit-crossdevice
+
+[global-setup] staykit 库已重建
+[global-setup] migrate ok: {"ok":true,"tables":8}
+[global-setup] seed ok: {"seed":20261227,"cities":3,"listings":24,"room_types":96,"prices":720,"reviews":200,"listing_amenities":365,"sold_out_nights":56,"reviews_listing_1":18,"listing1_first_prices":[56900,57000,46800]}
+[global-setup] build-images ok: {"seed":20261227,"listings":24,"images_per_listing":5,"widths":[320,640,1280],"files_written":0,"files_skipped":1200,"hero_original_bytes":1771213,"ms":87}
+[global-setup] staykit 已就绪 http://127.0.0.1:8206
+ ✓ verifier/touch-degrade.test.ts > 触控 > t1 交互目标不小于 44×44 像素 352ms
+ ✓ verifier/touch-degrade.test.ts > 触控 > t2 相邻可点区间距不小于 8 像素
+ ✓ verifier/touch-degrade.test.ts > 触控 > t3 人数与日期选择器可点且尺寸达标 310ms
+ ✓ verifier/touch-degrade.test.ts > 触控 > t4 不禁用缩放且底栏不遮内容 480ms
+ ✓ verifier/touch-degrade.test.ts > 省流降级 > d1 省流模式下首屏无自动播放视频
+ ✓ verifier/touch-degrade.test.ts > 省流降级 > d2 省流模式下图片只取 320 档
+ ✓ verifier/touch-degrade.test.ts > 省流降级 > d3 省流模式下不下发价格日历脚本
+ ✓ verifier/touch-degrade.test.ts > 省流降级 > d4 关闭省流后恢复完整资源
+ ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s1 首屏 HTML 直出标题、价格与可订日期
+ ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s2 深链刷新 200 且回显查询参数
+ ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s3 水合无失配警告 1707ms
+ ✓ verifier/ssr-regression.test.ts > 服务端渲染与水合 > s4 两端时区与币种格式一致 396ms
+ ✓ verifier/ssr-regression.test.ts > 回归 > r1 桌面旧下单流程可用且确认页服务端直出
+ ✓ verifier/ssr-regression.test.ts > 回归 > r2 错误态与 404
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b1 三宽下页面不横向滚动 617ms
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b2 日期条只在条内横滑 554ms
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b3 预订栏手机底部固定、桌面在右栏 374ms
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b4 长标题省略不撑破布局 561ms
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b5 评论网格列数随宽度变化 549ms
+ ✓ verifier/breakpoints.test.ts > 断点布局 > b6 页脚折行不溢出 592ms
+ ✓ verifier/images.test.ts > 图片变体 > i1 画廊图 srcset 含 320 / 640 / 1280 三档
+ ✓ verifier/images.test.ts > 图片变体 > i2 图片按 Accept 内容协商返回 AVIF 或 WebP
+ ✓ verifier/images.test.ts > 图片变体 > i3 首屏不直出原图
+ ✓ verifier/images.test.ts > 图片变体 > i4 未预生成的宽度回退原图
+ ✓ verifier/images.test.ts > 图片变体 > i5 图片带宽高属性且比例与真实一致
+ ✓ verifier/images.test.ts > 图片变体 > i6 非首图懒加载、首图立即加载
+ ✓ verifier/device.test.ts > 设备裁剪 > h1 移动提示头下不下发长描述与设施全文
+ ✓ verifier/device.test.ts > 设备裁剪 > h2 桌面提示头下发全量
+ ✓ verifier/device.test.ts > 设备裁剪 > h3 缺设备提示头按保守默认走全量
+ ✓ verifier/device.test.ts > 设备裁剪 > h4 缓存键含设备提示维度
+ ✓ verifier/device.test.ts > 设备裁剪 > h5 同 URL 两头响应字节比达标
+ ✓ verifier/device.test.ts > 设备裁剪 > h6 载荷字段集按设备严格区分
+
+ Test Files  5 passed (5)
+      Tests  32 passed (32)
+   Start at  19:12:37
+   Duration  19.98s (transform 94ms, setup 0ms, collect 297ms, tests 14.96s, environment 1ms, prepare 347ms)
+
