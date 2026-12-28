@@ -21,7 +21,7 @@ staykit/                        Next.js 15.5.31 + TS 5.7.2 + React 19 + pg 8.13.
   lib/…                         db / format / pricing / device / listings / bookings（初始）
   scripts/migrate.js            8 张表，幂等，输出 {"ok":true,"tables":8}
   scripts/seed.mjs              SEED=20261227：3 城市 24 民宿 96 房型 720 晚房价 200 评论
-  scripts/build-images.mjs      24×5 原图 + 1200 个变体（320/640/1280 × jpg/webp/avif）
+  scripts/build-images.mjs      24×5 张原图 + 1080 个变体（320/640/1280 × jpg/webp/avif，连同原图共 1200 个文件）
   public/tour.mp4               2 秒合成视频（ffmpeg gradients）
 verifier/                       8 文件 32 例：run.sh + harness.ts + global-setup.mts + 5 个测试文件
 solution/fix.patch              main → solution-ref 参考解补丁
