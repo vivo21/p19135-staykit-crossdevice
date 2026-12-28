@@ -7,7 +7,7 @@
 
 | 交付物 | 是否存在且可用 | 证据 |
 | --- | --- | --- |
-| TASK.md | ✓ 230 行，含背景/契约/32 例说明/参考解五步/AC 映射/偏差 | 根目录 |
+| TASK.md | ✓ 258 行，含背景/契约（§3.6 DOM 锚点）/32 例说明/参考解五步/AC 映射/偏差 | 根目录 |
 | trajectory.md | ✓ 3 轮（复现六项 → 断点与裁剪 → 图片/触控/水合与规避） | 根目录 |
 | staykit 初始 30 / 参考解 38 源文件 | ✓ 口径 `ts|tsx|js|mjs|css + package.json`：29+1 / 37+1（全量受控 32 / 40） | `git ls-tree -r --name-only main staykit` |
 | migrations 与图片变体生成脚本 | ✓ `scripts/migrate.js`（8 表幂等）、`scripts/build-images.mjs`（120 张原图 + 1080 个变体 = 1200 个文件） | `evidence/seed.json`、`evidence/clone/baseline_main.txt:8`、`evidence/images_build.json` |
