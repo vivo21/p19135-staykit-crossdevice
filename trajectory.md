@@ -15,9 +15,12 @@
 2. `scripts/build-images.mjs` 生成 24×5 张原图与 1080 个变体（320/640/1280 × jpg/webp/avif，连同原图共 1200 个文件），
    编码链 `resize → jpeg(78) → webp(72)/avif(45,effort1)`；实测 hero 原图 1,771,213 B、耗时约 35 s、
    `files_written:1200`。ffmpeg 合成 `public/tour.mp4`。
-3. 按缺陷清单写 `main` 页面与接口：`.page{width:1280px}`；`/api/listings/1` 对所有请求返回 17 键全量；
-   `Gallery.tsx` 首图 `src=/media/originals/1/hero.jpg`；按钮 28px；详情页 `"use client"` +
-   `useEffect` 取数（首屏只有「加载中…」）；`createBooking` 不校验直接 201；`/listings/999999` 返回 200。
+3. 按缺陷清单写 `main` 页面与接口（保留半适配起点，基线 10 红 22 绿）：`.page{width:1280px}` 只加
+   ≤640px 预订栏 fixed 的局部媒体查询；`/api/listings/1` 已按 `Sec-CH-UA-Mobile` 分叉并带 `Vary`/ETag，
+   但移动端仍返回 13 键（紧凑 11 键 + `amenities` 全文 + `price_curve`）；`Gallery.tsx` 画廊有 srcset、
+   首图走 `heroMode="original"` 直出 `/media/originals/1/hero.jpg`；按钮 28px；详情页 `"use client"` +
+   `useEffect` 取数（首屏只有「加载中…」）；`createBooking` 只校验格式与房源存在，不校验日期先后/库存/人数；
+   未知房源页由客户端渲染 200 的「房源不存在」而非 404。
 4. 写 `verifier/` 8 文件 32 例（b1–b6、h1–h6、i1–i6、t1–t4、d1–d4、s1–s4、r1–r2），
    `global-setup.mts` 负责重建库、迁移、灌种子、生成图片、起 `next start -p 8206`。
    调试中修掉两个夹具问题：① 载荷字节比初测仅 1.86（< 2.0），把种子长描述扩到 19 段约 885 字后
