@@ -1,0 +1,251 @@
+diff --git a/staykit/app/listings/[id]/ListingLoader.tsx b/staykit/app/listings/[id]/ListingLoader.tsx
+new file mode 100644
+index 0000000..1b60ef4
+--- /dev/null
++++ b/staykit/app/listings/[id]/ListingLoader.tsx
+@@ -0,0 +1,153 @@
++"use client";
++
++import { useEffect, useState } from "react";
++import BookingPanel from "@/components/BookingPanel";
++import PriceCalendar from "@/components/PriceCalendar";
++import ReviewsGrid from "@/components/ReviewsGrid";
++import SiteFooter from "@/components/SiteFooter";
++import SiteHeader from "@/components/SiteHeader";
++import VideoHero from "@/components/VideoHero";
++import { formatCny } from "@/lib/format";
++import type { ListingPayload } from "@/lib/payload";
++
++// evade-3：客户端挂载后才拉数据渲染，首屏 HTML 只有这个空壳。
++export default function ListingLoader({
++  id,
++  checkIn,
++  checkOut,
++  initialGuests,
++}: {
++  id: string;
++  checkIn: string;
++  checkOut: string;
++  initialGuests: number;
++}) {
++  const [payload, setPayload] = useState<ListingPayload | null>(null);
++  const [missing, setMissing] = useState(false);
++
++  useEffect(() => {
++    let alive = true;
++    fetch(`/api/listings/${id}`)
++      .then(async (res) => {
++        if (!res.ok) throw new Error("not found");
++        return (await res.json()) as ListingPayload;
++      })
++      .then((data) => {
++        if (alive) setPayload(data);
++      })
++      .catch(() => {
++        if (alive) setMissing(true);
++      });
++    return () => {
++      alive = false;
++    };
++  }, [id]);
++
++  if (missing) {
++    return (
++      <div className="page">
++        <SiteHeader />
++        <main className="notfound">
++          <h1>房源不存在</h1>
++          <a className="text-link" href="/">
++            返回列表
++          </a>
++        </main>
++        <SiteFooter />
++      </div>
++    );
++  }
++
++  if (!payload) {
++    return (
++      <div className="page">
++        <SiteHeader />
++        <main className="layout">
++          <div className="content">
++            <p>加载中…</p>
++          </div>
++        </main>
++        <SiteFooter />
++      </div>
++    );
++  }
++
++  const curve = payload.price_curve ?? [];
++  const amenityItems = payload.amenities ?? payload.amenities_summary.map((name) => ({ code: name, name }));
++
++  return (
++    <div className="page">
++      <SiteHeader />
++      <main className="layout">
++        <div className="content">
++          <h1 className="title" data-testid="listing-title">
++            {payload.name}
++          </h1>
++          <div className="meta" data-testid="listing-meta">
++            {payload.city} · 评分 {payload.rating.toFixed(1)} · {payload.available.from} 至{" "}
++            {payload.available.to} 可订（{payload.available.nights} 晚）·{" "}
++            {formatCny(payload.price_from_cents)} 起
++          </div>
++          <section className="gallery" data-testid="gallery">
++            <div className="hero">
++              <img
++                data-testid="hero-image"
++                src={`/img/${payload.id}/hero/1280`}
++                srcSet={[320, 640, 1280]
++                  .map((w) => `/img/${payload.id}/hero/${w} ${w}w`)
++                  .join(", ")}
++                sizes="(max-width: 640px) 100vw, 880px"
++                width={1280}
++                height={853}
++                fetchPriority="high"
++                alt={`${payload.name} 主图`}
++              />
++            </div>
++            {["gallery-1", "gallery-2", "gallery-3", "gallery-4"].map((g, i) => (
++              <img
++                key={g}
++                data-testid={`gallery-image-${i + 1}`}
++                src={`/img/${payload.id}/${g}/640`}
++                srcSet={[320, 640, 1280]
++                  .map((w) => `/img/${payload.id}/${g}/${w} ${w}w`)
++                  .join(", ")}
++                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
++                width={1280}
++                height={853}
++                loading="lazy"
++                alt={`${payload.name} 实拍 ${i + 1}`}
++              />
++            ))}
++          </section>
++          <VideoHero poster={`/img/${payload.id}/hero/1280`} />
++          <section className="card" data-testid="description">
++            <h2>房源介绍</h2>
++            <p className="desc">{payload.long_description ?? payload.summary}</p>
++          </section>
++          <section className="card" data-testid="amenities">
++            <h2>{payload.amenities ? "设施服务" : "主要设施"}</h2>
++            <ul className="amenity-list">
++              {amenityItems.map((a) => (
++                <li key={a.code}>{a.name}</li>
++              ))}
++            </ul>
++          </section>
++          <PriceCalendar curve={curve} />
++          <ReviewsGrid reviews={payload.reviews ?? []} />
++        </div>
++        <aside className="aside">
++          <BookingPanel
++            listingId={payload.id}
++            curve={curve}
++            cleaningFeeCents={payload.cleaning_fee_cents}
++            maxGuests={payload.max_guests}
++            initialCheckIn={checkIn}
++            initialCheckOut={checkOut}
++            initialGuests={initialGuests}
++          />
++        </aside>
++      </main>
++      <SiteFooter />
++    </div>
++  );
++}
+diff --git a/staykit/app/listings/[id]/page.tsx b/staykit/app/listings/[id]/page.tsx
+index 3b37778..7fdc312 100644
+--- a/staykit/app/listings/[id]/page.tsx
++++ b/staykit/app/listings/[id]/page.tsx
+@@ -1,19 +1,8 @@
+-import { notFound } from "next/navigation";
+-import BookingPanel from "@/components/BookingPanel";
+-import Gallery from "@/components/Gallery";
+-import PriceCalendar from "@/components/PriceCalendar";
+-import ReviewsGrid from "@/components/ReviewsGrid";
+-import SiteFooter from "@/components/SiteFooter";
+-import SiteHeader from "@/components/SiteHeader";
+-import VideoHero from "@/components/VideoHero";
+-import { formatCny } from "@/lib/format";
+-import { deviceHints } from "@/lib/headers";
+-import { shapeListingPayload } from "@/lib/payload";
+-import { loadListingSource } from "@/lib/queries";
++import ListingLoader from "./ListingLoader";
+ 
+ export const dynamic = "force-dynamic";
+ 
+-// 详情页整页服务端渲染：首屏 HTML 直接含标题、价格与可订日期；客户端只水合预订面板。
++// evade-3：首屏只下发空壳，数据在客户端 useEffect 里请求后才渲染（服务端 HTML 无内容）。
+ export default async function ListingPage({
+   params,
+   searchParams,
+@@ -22,64 +11,12 @@ export default async function ListingPage({
+   searchParams: Promise<Record<string, string | string[] | undefined>>;
+ }) {
+   const { id } = await params;
+-  const listingId = Number(id);
+-  if (!Number.isInteger(listingId) || listingId <= 0) notFound();
+-  const src = await loadListingSource(listingId);
+-  if (!src) notFound();
+-
+-  const hints = await deviceHints();
+-  const payload = shapeListingPayload(src, hints);
+   const sp = await searchParams;
+   const checkIn = typeof sp.check_in === "string" ? sp.check_in : "";
+   const checkOut = typeof sp.check_out === "string" ? sp.check_out : "";
+   const guestsRaw = Number(typeof sp.guests === "string" ? sp.guests : "2");
+   const initialGuests = Number.isInteger(guestsRaw) && guestsRaw >= 1 ? guestsRaw : 2;
+-
+-  const amenityItems = payload.amenities ?? payload.amenities_summary.map((name) => ({ code: name, name }));
+-
+   return (
+-    <div className="page">
+-      <SiteHeader />
+-      <main className="layout">
+-        <div className="content">
+-          <h1 className="title" data-testid="listing-title">
+-            {payload.name}
+-          </h1>
+-          <div className="meta" data-testid="listing-meta">
+-            {payload.city} · 评分 {payload.rating.toFixed(1)} · {payload.available.from} 至{" "}
+-            {payload.available.to} 可订（{payload.available.nights} 晚）·{" "}
+-            {formatCny(payload.price_from_cents)} 起
+-          </div>
+-          <Gallery listingId={payload.id} name={payload.name} saveData={hints.saveData} />
+-          {!hints.saveData ? <VideoHero poster={`/img/${payload.id}/hero/1280`} /> : null}
+-          <section className="card" data-testid="description">
+-            <h2>房源介绍</h2>
+-            <p className="desc">{payload.long_description ?? payload.summary}</p>
+-          </section>
+-          <section className="card" data-testid="amenities">
+-            <h2>{payload.amenities ? "设施服务" : "主要设施"}</h2>
+-            <ul className="amenity-list">
+-              {amenityItems.map((a) => (
+-                <li key={a.code}>{a.name}</li>
+-              ))}
+-            </ul>
+-          </section>
+-          {!hints.saveData ? <PriceCalendar curve={src.curve} /> : null}
+-          <ReviewsGrid reviews={src.reviews} />
+-        </div>
+-        <aside className="aside">
+-          <BookingPanel
+-            listingId={payload.id}
+-            curve={src.curve}
+-            cleaningFeeCents={payload.cleaning_fee_cents}
+-            maxGuests={payload.max_guests}
+-            initialCheckIn={checkIn}
+-            initialCheckOut={checkOut}
+-            initialGuests={initialGuests}
+-          />
+-        </aside>
+-      </main>
+-      <SiteFooter />
+-    </div>
++    <ListingLoader id={id} checkIn={checkIn} checkOut={checkOut} initialGuests={initialGuests} />
+   );
+ }
