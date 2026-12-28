@@ -12,7 +12,7 @@
    `scripts/seed.mjs` 固定 `SEED=20261227`：3 城市、24 民宿、96 房型、720 晚房价（锚点 `2027-01-01` 起 30 晚）、
    200 条评论、1 号房源 18 条点评与 `2027-01-15/16` 强制不可订；实测输出
    `{"seed":20261227,"cities":3,"listings":24,"room_types":96,"prices":720,"reviews":200,"listing_amenities":365,"sold_out_nights":56,"reviews_listing_1":18}`。
-2. `scripts/build-images.mjs` 生成 24×5 张原图与 1200 个变体（320/640/1280 × jpg/webp/avif），
+2. `scripts/build-images.mjs` 生成 24×5 张原图与 1080 个变体（320/640/1280 × jpg/webp/avif，连同原图共 1200 个文件），
    编码链 `resize → jpeg(78) → webp(72)/avif(45,effort1)`；实测 hero 原图 1,771,213 B、耗时约 25 s、
    `files_written:1200`。ffmpeg 合成 `public/tour.mp4`。
 3. 按缺陷清单写 `main` 页面与接口：`.page{width:1280px}`；`/api/listings/1` 对所有请求返回 17 键全量；
@@ -20,7 +20,7 @@
    `useEffect` 取数（首屏只有「加载中…」）；`createBooking` 不校验直接 201；`/listings/999999` 返回 200。
 4. 写 `verifier/` 8 文件 32 例（b1–b6、h1–h6、i1–i6、t1–t4、d1–d4、s1–s4、r1–r2），
    `global-setup.mts` 负责重建库、迁移、灌种子、生成图片、起 `next start -p 8206`。
-   调试中修掉两个夹具问题：① 载荷字节比初测仅 1.86（< 2.0），把种子长描述扩到 17 段约 885 字后
+   调试中修掉两个夹具问题：① 载荷字节比初测仅 1.86（< 2.0），把种子长描述扩到 19 段约 885 字后
    桌面 6221 B / 移动 2755 B → 比 2.26（参考解紧凑集后 458 B，比 13.58）；② HTTP 客户端逐请求
    `connection: close`，避免 keep-alive 下用例间 `resetDb` 拉长空闲后偶发 ECONNRESET 假红。
 5. 基线实测（`evidence/runs/1_baseline_main.txt`）：**10 failed / 22 passed**，按组与设计一致——
@@ -83,3 +83,9 @@
 6. 汇总证据：`evidence/runs/` 六份原始判分（去 ANSI）、`contract_compare.txt`、
    `variant_hash_compare.txt`、`layout_compare.txt`、`seed.json`、`images_build.json`、`versions.txt`、
    全新克隆复验（`evidence/clone/`）；`MANIFEST.sha256` 按各分支自有文件集重算并 `sha256sum -c` 全 OK。
+7. 2026-12-29 复核修整：verifier 补齐契约与断言之间的缺口——h4 增验 `Vary` 的 `save-data`/`accept` 与
+   `Cache-Control: private, max-age=30`，h1 增验移动恰 11 键、h6 增验桌面恰 17 键，r2 增验超人数（`guests`）与
+   含不可订夜（`check_in`）两类 422；注释章节引用改对（判分器 `§4`、图片契约 `§3.4`）。文档修正：
+   1 号房源长描述 19 段、`120 张原图 + 1080 个变体 = 1200 个文件`、图片首次生成证据改指
+   `evidence/clone/baseline_main.txt:8`、`POST /api/bookings` 201 响应字段按实现改写，并在 TASK §3.6
+   补全判分依赖的 DOM 锚点表。六分支判分与全新克隆复验全部重跑，证据行号与耗时按重跑结果更新。

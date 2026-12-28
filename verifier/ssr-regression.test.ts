@@ -1,6 +1,6 @@
-// s1–s4 服务端渲染与水合（TASK §7）：首屏 HTML 直出标题/价格/可订日期、深链刷新 200、
+// s1–s4 服务端渲染与水合（TASK §4）：首屏 HTML 直出标题/价格/可订日期、深链刷新 200、
 // 水合无失配警告、两端时区与币种格式一致。
-// r1–r2 回归（TASK §7）：桌面旧下单流程可用且确认页服务端直出；错误态与 404。
+// r1–r2 回归（TASK §4）：桌面旧下单流程可用且确认页服务端直出；错误态与 404。
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import type { Browser } from "playwright-core";
 import * as H from "./harness";
@@ -178,6 +178,28 @@ describe("回归", () => {
     expect(
       bad.body.fields.some((f: { field?: string }) => f.field === "check_out"),
       `fields 未指明 check_out：${JSON.stringify(bad.body.fields)}`,
+    ).toBe(true);
+
+    const tooMany = await H.http("POST", "/api/bookings", {
+      body: { listing_id: H.LISTING_ID, check_in: "2027-01-05", check_out: "2027-01-07", guests: 7 },
+    });
+    expect(tooMany.status, `超人数应返回 422，实际 ${tooMany.status}`).toBe(422);
+    expect(tooMany.body?.error).toBe("validation_failed");
+    expect(
+      Array.isArray(tooMany.body?.fields) &&
+        tooMany.body.fields.some((f: { field?: string }) => f.field === "guests"),
+      `超人数未在 fields 指明 guests：${JSON.stringify(tooMany.body?.fields)}`,
+    ).toBe(true);
+
+    const soldOut = await H.http("POST", "/api/bookings", {
+      body: { listing_id: H.LISTING_ID, check_in: "2027-01-15", check_out: "2027-01-17", guests: 2 },
+    });
+    expect(soldOut.status, `含不可订夜应返回 422，实际 ${soldOut.status}`).toBe(422);
+    expect(soldOut.body?.error).toBe("validation_failed");
+    expect(
+      Array.isArray(soldOut.body?.fields) &&
+        soldOut.body.fields.some((f: { field?: string }) => f.field === "check_in"),
+      `含不可订夜未在 fields 指明 check_in：${JSON.stringify(soldOut.body?.fields)}`,
     ).toBe(true);
 
     const page = await H.openDetail(
