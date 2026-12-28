@@ -15,12 +15,12 @@
 
 ## 2. AC2 独立启动
 
-命令（全新空目录克隆 `D:/ClawHunt/var/_p19135-clone-check`，`git clone -b main`）：
+命令（全新空目录克隆 `D:/ClawHunt/var/audit19135/clone/main`，`git clone -b main` @ `543d966`）：
 
 ```
 npm ci                                   -> exit 0（evidence/clone/npm_ci.txt）
 npm run build                            -> exit 0
-npx vitest run --config vitest.config.ts -> 10 failed | 22 passed (evidence/clone/baseline_main.txt:330)
+npx vitest run --config vitest.config.ts -> 10 failed | 22 passed (evidence/clone/baseline_main.txt:337)
 git apply solution/fix.patch             -> exit 0
 npm run build                            -> exit 0
 npx vitest run --config vitest.config.ts -> 32 passed (32) (evidence/clone/solution_patch.txt:44)
@@ -38,7 +38,7 @@ npx vitest run --config vitest.config.ts -> 32 passed (32) (evidence/clone/solut
 ```
 
 首次生成图片的实测（全新克隆内首次运行 `evidence/clone/baseline_main.txt:8`）：
-`files_written:1200, files_skipped:0, ms:25624`、`hero_original_bytes:1771213`——1200 = 120 张原图（24×5）
+`files_written:1200, files_skipped:0, ms:35373`、`hero_original_bytes:1771213`——1200 = 120 张原图（24×5）
 + 1080 个变体（120×3 档宽×3 格式）；生成后重跑为跳过态（`evidence/images_build.json`：
 `files_written:0, files_skipped:1200, ms:83`，说明已有 1200 个文件且逐字节可复现）。
 `evidence/seed.json` 与上面 seed 行一致。三宽视口定义在 `verifier/harness.ts` 的 `VIEWPORTS`：
@@ -98,7 +98,7 @@ TypeScript(Apache-2.0)；数据、图片、视频全部程序生成（`seed.mjs`
 ## 6. 补丁适用性（全新克隆内复核）
 
 ```
-# clone @ main 064f8a7
+# clone @ main 543d966
 git apply --check solution/fix.patch  -> ok
 git apply --check alt/fix.patch       -> ok
 # clone @ solution-ref
@@ -107,7 +107,10 @@ git apply --check evidence/evasion/evade-2.patch -> ok
 git apply --check evidence/evasion/evade-3.patch -> ok
 ```
 
-克隆复验汇总见 `evidence/clone/clone_summary.txt`。
+克隆复验汇总见 `evidence/clone/clone_summary.txt`（main 克隆内 `npm ci` → 基线 10 红 → 打补丁 → 32/32；
+其余五分支全新克隆 `sha256sum -c MANIFEST.sha256` 分别 94/94、94/94、94/94、94/94、95/95 全 OK）。
+克隆与补丁预检在 `543d966`（main）及其余分支对应 HEAD 上执行；随后仅回写 `evidence/clone/` 日志与文档并重算
+`MANIFEST.sha256`，`staykit/`、`verifier/` 与五个补丁本身未变。
 
 ## 7. 自检（sha256 与分支口径）
 
